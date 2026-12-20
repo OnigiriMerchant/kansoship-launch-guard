@@ -9,8 +9,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test 'test/*.test.js'",
-    "test:src": "node --test 'test/*.test.js'",
+    "test": "npm run build && node --test test/*.test.js",
+    "test:src": "node --test test/*.test.js",
     "check": "node scripts/check.mjs"
   },
   "keywords": [],

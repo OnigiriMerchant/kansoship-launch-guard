@@ -22,4 +22,4 @@ jobs:
       - run: npm run build
       - name: Bundle must be committed and up to date
         run: git diff --exit-code -- action/index.js
-      - run: node --test 'test/*.test.js'
+      - run: node --test test/*.test.js
