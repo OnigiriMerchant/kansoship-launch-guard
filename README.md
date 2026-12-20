@@ -1,0 +1,236 @@
+# KansoShip Launch Guard
+
+[![launch guard: ready](badges/launch-ready.svg)](https://kansoship.com)
+
+**Run [KansoShip](https://kansoship.com)'s free 15-point launch-readiness scan in your CI.** On every pull request it scans a public URL (preview deploy or production) or a public GitHub repo, writes a job summary, keeps one up-to-date PR comment, and fails the check when your launch bar isn't met.
+
+Checks cover four areas: **Security & Secrets**, **Billing & Auth Hygiene**, **Launch & SEO Readiness**, and **Japan Market / Legal**, including the **Tokushoho (特定商取引法)** disclosure check.
+
+---
+
+## Quick start
+
+Create `.github/workflows/kansoship-launch-guard.yml` (a full copy is in [`examples/`](examples/.github/workflows/kansoship-launch-guard.yml)):
+
+```yaml
+name: KansoShip Launch Guard
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write   # needed for the PR comment
+
+jobs:
+  launch-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: OnigiriMerchant/kansoship-launch-guard@v1
+        with:
+          url: https://your-app.example.com   # preview or production URL
+          min-score: "75"
+          fail-on-critical: "true"
+          comment-on-pr: "true"
+          github-token: ${{ github.token }}
+```
+
+
+### README badge
+
+Static badge (ship with this repo):
+
+```md
+[![launch guard: ready](https://raw.githubusercontent.com/OnigiriMerchant/kansoship-launch-guard/v1/badges/launch-ready.svg)](https://kansoship.com)
+```
+
+shields.io badge (static message, links to KansoShip):
+
+```md
+[![KansoShip Launch Guard](https://img.shields.io/badge/launch%20guard-checked-2ea44f)](https://kansoship.com)
+```
+
+To show the live score, add a workflow step that prints the `score` output, or link the badge to the shareable report URL from `report-url`.
+
+## Inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `url` | `""` | Public URL to scan (preview deploy or production). A public GitHub repo URL also works. |
+| `repo` | `${{ github.repository }}` | Used as the scan target only when `url` is empty. Accepts `owner/repo` or a GitHub URL. |
+| `min-score` | `"75"` | Minimum passing score, 0–100. |
+| `fail-on-critical` | `"true"` | Fail if any check has status `fail` (counted as critical). |
+| `comment-on-pr` | `"true"` | Create or update one PR comment marked with `<!-- kansoship-launch-guard -->`. |
+| `api-base` | `"https://kansoship.com"` | KansoShip API base URL. |
+| `github-token` | `${{ github.token }}` | Token for PR comments (`pull-requests: write`). |
+| `language` | `"en"` | `en` or `ja`. `ja` adds Japanese category and check labels. |
+| `timeout-seconds` | `"60"` | Timeout per scan attempt. |
+| `retries` | `"2"` | Extra attempts on HTTP 5xx/429, timeouts, and network errors. |
+
+## Outputs
+
+| Output | Description |
+|---|---|
+| `score` | Launch-readiness score, 0–100, as returned by KansoShip. |
+| `grade` | Letter grade derived from the score: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F < 60. The API does not return a grade. |
+| `passed` | `true` if the gate passed, otherwise `false`. |
+| `critical-count` | Number of checks with status `fail`. |
+| `report-url` | Shareable report: `https://kansoship.com/?r=<share>`. |
+| `summary-markdown` | The Markdown written to the job summary. |
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Gate passed. |
+| 1 | Scan completed, but the score is below `min-score` and/or critical checks failed with `fail-on-critical: true`. |
+| 2 | The scan could not run: bad input, API error (e.g. `invalid_url`, `blocked_target`), or KansoShip unreachable after retries. |
+
+## What you get
+
+**Job summary / PR comment** (example from a live scan of `https://kansoship.com`):
+
+```md
+## 🛡️ KansoShip Launch Guard
+
+![score](https://img.shields.io/badge/launch%20guard-68%2F100%20D%20%E2%9C%97-orange)
+
+**❌ Failed** · Score **68/100** (grade **D**) · Target: https://kansoship.com/
+
+Gate: min-score `75`, fail-on-critical `true` · ✅ 7 passed · ⚠️ 5 warnings · ❌ 3 critical
+
+### Category breakdown
+| Category | Score | ✅ | ⚠️ | ❌ |
+|---|---:|---:|---:|---:|
+| Security & Secrets | 92% | 4 | 1 | 0 |
+| Billing & Auth Hygiene | 67% | 1 | 2 | 0 |
+| Launch & SEO Readiness | 76% | 2 | 2 | 0 |
+| Japan Market / Legal | 0% | 0 | 0 | 3 |
+
+### Findings (3 critical, 5 warnings)
+| | Check | Category | Evidence |
+|---|---|---|---|
+| ❌ | Privacy policy (critical) | Japan Market / Legal | No privacy policy link found on the scanned page. |
+| ... | ... | ... | ... |
+
+> 🇯🇵 **Japan check:** No Tokushoho (特定商取引法) disclosure was detected. ...
+
+📄 [Open the full shareable report on KansoShip](https://kansoship.com/?r=...)
+```
+
+The PR comment is **idempotent**: the action looks for its hidden marker and updates that comment on later runs, so a PR never collects duplicate comments.
+
+## 🇯🇵 Japan / Tokushoho check
+
+If you sell to customers in Japan, the Act on Specified Commercial Transactions (特定商取引法) requires a disclosure page (seller name, address, contact, price, payment timing, cancellation rules), linked from your footer and checkout. Launch Guard flags a missing disclosure as a critical finding and adds a Japan callout to the summary. KansoShip's Automated Launch Pack includes a bilingual EN/JP Tokushoho kit (early access).
+
+## How it calls KansoShip
+
+- `POST {api-base}/api/scan` with JSON body `{ "url": "<target>" }`, which is the same endpoint the kansoship.com web scanner uses.
+- Success response: `{ "report": { "version", "kind", "target", "scannedAt", "checks": [{ "id", "status", "evidence" }], "score" }, "share" }`. `status` is `pass`, `warn` or `fail`.
+- Error response: `{ "error": "<code>" }`, for example `invalid_url`, `blocked_target`, `fetch_failed`, `github_not_found`, `rate_limited`.
+- Category scores use the scanner's own weights. Verified against live responses: score = Σ(weight of passed checks) + ½·Σ(weight of warnings).
+- Only public targets can be scanned. Private, local and metadata addresses are blocked by KansoShip.
+- Very large GitHub repositories can exceed the upstream time limit (HTTP 502). Scan the deployed site URL instead.
+
+No API key is required for the free public scan.
+
+## CLI (local dry run)
+
+```bash
+node action/index.js --url=https://kansoship.com
+node action/index.js --url=https://example.com --min-score=40 --fail-on-critical=false
+```
+
+## Development
+
+```bash
+npm ci
+npm run build   # bundles src/ -> action/index.js (committed)
+npm test        # build + node --test
+```
+
+```
+action.yml                 Action metadata (runs: node20, main: action/index.js)
+action/index.js            Bundled, dependency-free entrypoint (committed)
+action/package.json        Marks the bundle as CommonJS
+src/                       Source: api, evaluate, summary, github (PR comments), inputs, main
+scripts/build.mjs          Reproducible esbuild bundle
+test/                      node:test suites + live response fixtures
+badges/launch-ready.svg    Static README badge
+examples/                  Copy-paste workflow
+```
+
+## License
+
+MIT
+
+---
+
+# KansoShip Launch Guard（日本語）
+
+[![launch guard: ready](badges/launch-ready.svg)](https://kansoship.com)
+
+**[KansoShip](https://kansoship.com) の無料 15 項目の公開準備スキャンを CI で実行します。** プルリクエストごとに、公開 URL（プレビュー環境や本番環境）または公開 GitHub リポジトリをスキャンし、ジョブサマリーを出力します。PR コメントは 1 件だけを更新し続け、基準を満たさない場合はチェックを失敗させます。
+
+チェック対象は **セキュリティと秘密情報**、**課金と認証の衛生**、**公開と SEO の準備**、**日本市場と法務** の 4 分野です。**特定商取引法に基づく表記** のチェックも含まれます。
+
+## クイックスタート
+
+`.github/workflows/kansoship-launch-guard.yml` を作成します（全文は [`examples/`](examples/.github/workflows/kansoship-launch-guard.yml) にあります）。
+
+```yaml
+name: KansoShip Launch Guard
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write   # PR コメントに必要
+
+jobs:
+  launch-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: OnigiriMerchant/kansoship-launch-guard@v1
+        with:
+          url: https://your-app.example.com
+          min-score: "75"
+          fail-on-critical: "true"
+          comment-on-pr: "true"
+          language: ja
+          github-token: ${{ github.token }}
+```
+
+## 入力
+
+| 入力 | デフォルト | 説明 |
+|---|---|---|
+| `url` | `""` | スキャンする公開 URL。公開 GitHub リポジトリの URL も指定できます。 |
+| `repo` | `${{ github.repository }}` | `url` が空のときだけスキャン対象になります。 |
+| `min-score` | `"75"` | 合格に必要な最低スコア（0〜100）。 |
+| `fail-on-critical` | `"true"` | `fail`（重大）のチェックが 1 件でもあれば失敗にします。 |
+| `comment-on-pr` | `"true"` | `<!-- kansoship-launch-guard -->` マーカー付きの PR コメントを 1 件だけ作成・更新します。 |
+| `api-base` | `"https://kansoship.com"` | KansoShip API のベース URL。 |
+| `github-token` | `${{ github.token }}` | PR コメント用トークン（`pull-requests: write`）。 |
+| `language` | `"en"` | `ja` にするとカテゴリ名とチェック名に日本語を併記します。 |
+
+## 出力
+
+| 出力 | 説明 |
+|---|---|
+| `score` | 公開準備スコア（0〜100）。 |
+| `grade` | スコアから算出した評価（A: 90 以上、B: 80 以上、C: 70 以上、D: 60 以上、F: 60 未満）。 |
+| `passed` | 合格なら `true`。 |
+| `critical-count` | `fail` のチェック数。 |
+| `report-url` | 共有用レポートの URL。 |
+| `summary-markdown` | ジョブサマリーに出力した Markdown。 |
+
+## 🇯🇵 特定商取引法チェック
+
+日本のお客様に販売する場合、特定商取引法に基づく表記（販売業者名、住所、連絡先、価格、支払時期、返品・解約条件など）を掲載し、フッターやチェックアウトからリンクする必要があります。Launch Guard は表記が見つからない場合に重大な指摘として表示し、サマリーに日本向けの注意書きを追加します。
+
+スキャンは [kansoship.com](https://kansoship.com) から無料で試せます。

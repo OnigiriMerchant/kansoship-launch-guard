@@ -1,0 +1,44 @@
+name: KansoShip Launch Guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public URL to scan
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  launch-guard:
+    runs-on: ubuntu-latest
+    steps:
+      # Replace this with however your preview/production URL is produced.
+      # For Vercel/Netlify/Cloudflare Pages, use the deployment URL from that action's outputs.
+      - name: Pick target URL
+        id: target
+        run: |
+          URL="${{ github.event.inputs.url }}"
+          if [ -z "$URL" ]; then URL="https://kansoship.com"; fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: KansoShip Launch Guard
+        id: guard
+        uses: OnigiriMerchant/kansoship-launch-guard@v1
+        with:
+          url: ${{ steps.target.outputs.url }}
+          min-score: "75"
+          fail-on-critical: "true"
+          comment-on-pr: "true"
+          github-token: ${{ github.token }}
+
+      - name: Show outputs
+        if: always()
+        run: |
+          echo "score=${{ steps.guard.outputs.score }} grade=${{ steps.guard.outputs.grade }} passed=${{ steps.guard.outputs.passed }}"
+          echo "report=${{ steps.guard.outputs.report-url }}"

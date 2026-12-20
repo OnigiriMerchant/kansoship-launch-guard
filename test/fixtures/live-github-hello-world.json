@@ -1,0 +1,87 @@
+{
+  "report": {
+    "version": 1,
+    "kind": "github",
+    "target": "https://github.com/sindresorhus/slugify",
+    "scannedAt": "2026-12-20T05:51:56.247Z",
+    "checks": [
+      {
+        "id": "https",
+        "status": "pass",
+        "evidence": "GitHub repository URL was requested over HTTPS. Scan the deployed site URL to verify the production redirect."
+      },
+      {
+        "id": "hsts",
+        "status": "warn",
+        "evidence": "A repository scan cannot see production HSTS. Run a live URL scan of the deployed app."
+      },
+      {
+        "id": "csp",
+        "status": "warn",
+        "evidence": "A repository scan cannot see the production Content-Security-Policy. Run a live URL scan of the deployed app."
+      },
+      {
+        "id": "browserHeaders",
+        "status": "warn",
+        "evidence": "X-Frame-Options, X-Content-Type-Options, and Referrer-Policy must be confirmed on the live host."
+      },
+      {
+        "id": "secrets",
+        "status": "pass",
+        "evidence": "Scanned 1 high-signal files; no live secret patterns or committed .env files found."
+      },
+      {
+        "id": "stripe",
+        "status": "pass",
+        "evidence": "Stripe was not detected in the sampled files."
+      },
+      {
+        "id": "dataAccess",
+        "status": "pass",
+        "evidence": "Supabase was not detected in the sampled files."
+      },
+      {
+        "id": "apiHygiene",
+        "status": "warn",
+        "evidence": "No API route files were sampled. Add server-side auth and input validation before launch."
+      },
+      {
+        "id": "titleMeta",
+        "status": "pass",
+        "evidence": "README is present. Confirm the production site also has a title and meta description."
+      },
+      {
+        "id": "openGraph",
+        "status": "warn",
+        "evidence": "No Open Graph tags found in sampled files."
+      },
+      {
+        "id": "crawlFiles",
+        "status": "fail",
+        "evidence": "robots: missing; sitemap: missing."
+      },
+      {
+        "id": "faviconViewport",
+        "status": "fail",
+        "evidence": "favicon: missing; viewport: missing."
+      },
+      {
+        "id": "privacy",
+        "status": "fail",
+        "evidence": "No privacy policy page or copy found in sampled repository files."
+      },
+      {
+        "id": "terms",
+        "status": "fail",
+        "evidence": "No terms of service page or copy found in sampled repository files."
+      },
+      {
+        "id": "tokushoho",
+        "status": "fail",
+        "evidence": "No Japan Tokushoho / 特定商取引法 disclosure found. Required before selling to consumers in Japan."
+      }
+    ],
+    "score": 57
+  },
+  "share": "eJydVM2O2zYQfpUBz7K9a2QTQDkZbRK3aJKF7RRBF3sYkyOJiEQyM6QMoeg1QE89bQ59iF56KtDX2fY1Cv1s1t700PQkcMjvhzMf9aNqVX6eqXcqV6WNVdqrTEWVqyrGIPliMRbn2jcLsc4wiecqyULqVNqiU5kSlV88yRSqXC3Plo9n58vZ8mx3dpFfnOcXj-fLR09-UJkqVX6WKa3yq6uRW2UqoPSfFzau0x6YghcbPXfwZvMdHFCA6X0iiWTAt8Sw3u0ut3PYanQQKwJDofYdGRAbaQBFDy2xLbphP7A3SUfrHTAZy6TjXF1nV6qS2AsfkJ3K1OpYWnpyjc75CEInHOvtbjuHTXKAUNt2VBzO--LUD4YwCmkJ_1Hngd-vvIvk4mxLOrGN3ezS11Z3Xyi_Z38Q4jWhIT668dvZc8aGZq9DLyYZvJ3dCe66cFRHZ2BDBTETTxagSRJhT6C9Kyw3_XDGcQymKi9Tk4U0Uzyacz83RwbOobJlNRNbOqyhsDXJU3B-xI8oCBgjsRPwDNo3jY19Cubk2hEAhU_OTEKRbaAjnWE9BKjvrqFIukfb0aZgE2oyI8_IYDDiSmuSY7cp4B7li3gw2HVXWnJ03-tXHlaX3wD7FGnyfiD-BJ_DyhgQ4pZ4JtYQYIrV0HjrQorQYm0NDqHYU-GZoMbkdDUqRhtrekkR741vnq2-fvkMrEBgEnJx3qepH9XDkA3PBmvxUKEAwkA2SDcUEQyJZjtEYRTzgdwLxlCd3O51IAdDGSKW02T6Jv1LgzTjoX7er1WmCrS1yhT7vY-SQ2NFrCufDrYaDJ8qI7TA1mrvvrd0CJ7jPX7aOCJopzMPGALbFnV3j3zlYapBGLMdsKQxcqH7_CJHz_foTpG4kRPSodK_yn6sVtP_o_XvklS-8ifU32JAB7u7PVjA3z__cfvbr7c3H25_-Xj7581fv9-AsaJrL4lpeiawoffJMpm7CAnVtXVl_7_U3klqiKW3NNDP1fX1T_8A29ogUA"
+}

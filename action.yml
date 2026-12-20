@@ -1,0 +1,69 @@
+name: KansoShip Launch Guard
+description: >-
+  Scan a public URL or GitHub repo with KansoShip's 15-point launch-readiness scan
+  (security, billing, SEO, Japan legal / Tokushoho), write a job summary, comment on the PR,
+  and fail the check when the score is below your threshold or critical checks fail.
+author: KansoShip
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  url:
+    description: Public URL to scan (e.g. a preview deploy or production URL). A GitHub repo URL also works. If empty, falls back to "repo".
+    required: false
+    default: ""
+  repo:
+    description: Optional GitHub repo (owner/repo or URL). Used as the scan target only when "url" is empty.
+    required: false
+    default: ${{ github.repository }}
+  min-score:
+    description: Minimum passing score, 0-100.
+    required: false
+    default: "75"
+  fail-on-critical:
+    description: Fail the check if any check has status "fail" (treated as critical).
+    required: false
+    default: "true"
+  comment-on-pr:
+    description: Create or update a single PR comment (identified by the <!-- kansoship-launch-guard --> marker).
+    required: false
+    default: "true"
+  api-base:
+    description: KansoShip API base URL.
+    required: false
+    default: "https://kansoship.com"
+  github-token:
+    description: Token used to post the PR comment (needs pull-requests write).
+    required: false
+    default: ${{ github.token }}
+  language:
+    description: Label language for category names in the summary, "en" or "ja".
+    required: false
+    default: "en"
+  timeout-seconds:
+    description: Per-attempt timeout for the scan request, in seconds.
+    required: false
+    default: "60"
+  retries:
+    description: Extra attempts on HTTP 5xx, 429, timeouts, and network errors.
+    required: false
+    default: "2"
+
+outputs:
+  score:
+    description: Launch-readiness score, 0-100.
+  grade:
+    description: Letter grade derived from the score (A >= 90, B >= 80, C >= 70, D >= 60, F < 60).
+  passed:
+    description: "'true' if the gate passed, otherwise 'false'."
+  critical-count:
+    description: Number of checks with status "fail".
+  report-url:
+    description: Shareable KansoShip report URL.
+  summary-markdown:
+    description: The Markdown summary written to the job summary.
+
+runs:
+  using: node20
+  main: action/index.js

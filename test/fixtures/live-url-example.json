@@ -1,0 +1,87 @@
+{
+  "report": {
+    "version": 1,
+    "kind": "url",
+    "target": "https://example.com/",
+    "scannedAt": "2026-12-20T05:51:44.000Z",
+    "checks": [
+      {
+        "id": "https",
+        "status": "pass",
+        "evidence": "Final URL is HTTPS (https://example.com/)."
+      },
+      {
+        "id": "hsts",
+        "status": "fail",
+        "evidence": "Strict-Transport-Security header is missing."
+      },
+      {
+        "id": "csp",
+        "status": "fail",
+        "evidence": "Content-Security-Policy header is missing."
+      },
+      {
+        "id": "browserHeaders",
+        "status": "fail",
+        "evidence": "X-Frame-Options: missing; X-Content-Type-Options: missing; Referrer-Policy: missing."
+      },
+      {
+        "id": "secrets",
+        "status": "pass",
+        "evidence": "No live secret patterns found in HTML or same-origin scripts."
+      },
+      {
+        "id": "stripe",
+        "status": "warn",
+        "evidence": "No checkout link found on the homepage. Confirm billing pages expose legal links before taking payment."
+      },
+      {
+        "id": "dataAccess",
+        "status": "pass",
+        "evidence": "No Set-Cookie headers on the homepage response."
+      },
+      {
+        "id": "apiHygiene",
+        "status": "warn",
+        "evidence": "https://example.com/api/health responded with HTTP 404 and no obvious stack leak."
+      },
+      {
+        "id": "titleMeta",
+        "status": "warn",
+        "evidence": "title: Example Domain; meta description: missing."
+      },
+      {
+        "id": "openGraph",
+        "status": "fail",
+        "evidence": "og:title missing; og:description missing; og:image missing."
+      },
+      {
+        "id": "crawlFiles",
+        "status": "fail",
+        "evidence": "robots.txt: missing; sitemap: missing."
+      },
+      {
+        "id": "faviconViewport",
+        "status": "pass",
+        "evidence": "favicon: found; viewport: found."
+      },
+      {
+        "id": "privacy",
+        "status": "fail",
+        "evidence": "No privacy policy link found on the scanned page."
+      },
+      {
+        "id": "terms",
+        "status": "fail",
+        "evidence": "No terms of service link found on the scanned page."
+      },
+      {
+        "id": "tokushoho",
+        "status": "fail",
+        "evidence": "No Japan Tokushoho / 特定商取引法 disclosure found on the scanned page."
+      }
+    ],
+    "score": 42
+  },
+  "share": "eJyNU8Fu00AQ_ZXRnkCyEzdKObgnVCgRakvVBlRR9bBZT-yR7Z3VziZphLgiceJUDnwEF05I_E7gN5BjV0lKQZxWejPvvdnZt-_UXKV7kSpVqma-UpEKKlVFCE7Sfh9vdO0q7Bmu-ypSotLhIFJapWqQDJ7Ee4N4kIyT_XR_Lx0Oe0mSvFWRylWaRMqo9OqqFVKRclqa44isruD1-TGQwGg8PruARw95Pe6p6-hKFRIa1lRTM9hF8GRCPPbaimMf4gs0M09hCQXqDH2jWZMI2bylG3Eb9iHbgHZDis-4IvNX7sTzQtCP1tWtIS7jI69rjF-5QGwlvWMdwGV8ZzFeuocaznGK3qPvnNNdQ0HjMWzt6pShojlCWwCnQ0BvBaY8sxmQhdH45BjYgzTzsKecLIjx5IJ0ksGTQxWphfa2VTQFmpJnASqyZSfFFkKBUHCNTufYg0O2U_I1TKiqyObQoAJ441gQKsx1taYLTHDKHiHosm1b1mhD653poJ8ag7J7owsM8SFzSdgtXu7bg0dxbAVbHe1otMwJ7dY9HkqMdtQvUFeh6AQyzGBBoVjHDIbJELTNwDLwZE48E5CgTQkV6rJ1ChQqPMGgN0ZrKIXnrQ8841qTPYAag4YM210T23svyQ7tC69dsUkN5-laaxMGztMthR2c6mYNu0n2elEdUYVbSfQ84SC9cBO2MiYUsNbu3kRTPSfD9g3hovk4mxfpCmmbhAOYdx0d0LKdp7k2y43zKUOHgWs_0Z9pEqOtxWydnW6_6GvZEVkjwFMQ9HMy-H8yXM6k4IJ3pF5qpy2M72rQh18fv6--flndflh9-rz6cfvz2y1kJKZimXn8p8n1-9-QksFu"
+}
