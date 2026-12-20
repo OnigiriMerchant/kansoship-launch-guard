@@ -1,0 +1,90 @@
+name: Release v1.1.0
+
+# One-shot: tags the v1.1.0 release commit (b1fee48) as v1.1.0, moves the v1 tag
+# (and the same-named v1 branch) to it, and publishes the v1.1.0 GitHub Release.
+# The v1.0.0 tag and branch are left untouched.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/release-v1.1.0.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify CI passed on the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA="b1fee481d0e6470939aa1a6dc4e1979a0b7cd800"
+          for i in $(seq 1 30); do
+            C="$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$SHA" --jq '[.workflow_runs[] | select(.event=="push")][0] | "\(.status) \(.conclusion)"')"
+            echo "CI: $C"
+            case "$C" in
+              "completed success") exit 0 ;;
+              "completed "*) echo "CI did not pass"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Timed out waiting for CI"; exit 1
+      - name: Create v1.1.0 tag, move v1, publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA="b1fee481d0e6470939aa1a6dc4e1979a0b7cd800"
+          REPO="${{ github.repository }}"
+          git merge-base --is-ancestor "$SHA" HEAD
+          cat > /tmp/notes.md <<'EOF'
+          ## What's new in v1.1.0
+
+          **Dynamic scorecard report links**
+          - `report-url` and the "Open the full shareable report" link in PR comments and job summaries now point to the dynamic KansoShip scorecard `<api-base>/r/<token>` (e.g. `https://kansoship.com/r/<token>`) instead of `<api-base>/?r=<token>`.
+
+          **Live SVG score badges**
+          - PR comments and Step Summaries now embed the live KansoShip SVG score badge `<api-base>/api/badge?r=<token>`, which updates with the scan result. Clicking the badge opens the `/r/<token>` scorecard, so every PR becomes a live backlink to its report.
+
+          **New outputs**
+          - `share`: the KansoShip share token for this scan (empty if the API returned none).
+          - `badge-url`: the live SVG badge URL `<api-base>/api/badge?r=<share>`, or the shields.io badge URL when there is no share token. Empty if the scan could not run.
+
+          **Graceful fallback**
+          - If KansoShip returns no share token, Launch Guard keeps the v1.0 behaviour: the shields.io badge and the `<api-base>` report link.
+
+          **Drop-in `@v1` compatibility**
+          - No input changes and no breaking changes. Existing outputs keep their names and meaning; `share` and `badge-url` are additive.
+          - Workflows using `OnigiriMerchant/kansoship-launch-guard@v1` get v1.1.0 automatically. Pin `@v1.0.0` to stay on the previous release.
+
+          **Full changelog:** https://github.com/OnigiriMerchant/kansoship-launch-guard/compare/v1.0.0...v1.1.0
+          EOF
+          sed -i 's/^          //' /tmp/notes.md
+          if git ls-remote --exit-code --tags origin "refs/tags/v1.1.0" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/tags/v1.1.0" -f sha="$SHA" -F force=true
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/v1.1.0" -f sha="$SHA"
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v1" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/tags/v1" -f sha="$SHA" -F force=true
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/v1" -f sha="$SHA"
+          fi
+          if git ls-remote --exit-code --heads origin "refs/heads/v1" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/heads/v1" -f sha="$SHA" -F force=false
+          fi
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            gh release edit v1.1.0 --title "v1.1.0 — Live Score Badges & Dynamic Scorecards" --notes-file /tmp/notes.md
+          else
+            gh release create v1.1.0 --verify-tag --title "v1.1.0 — Live Score Badges & Dynamic Scorecards" --notes-file /tmp/notes.md --latest
+          fi
+          echo "--- refs ---"
+          git ls-remote origin
+          gh release view v1.1.0 --json tagName,name,url,isDraft,isPrerelease,targetCommitish
