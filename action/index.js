@@ -1,4 +1,4 @@
-// KansoShip Launch Guard v1.0.0 — generated from src/ by `npm run build`. Do not edit by hand.
+// KansoShip Launch Guard v1.1.0 — generated from src/ by `npm run build`. Do not edit by hand.
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -234,7 +234,7 @@ function parseScanResponse(json, apiBase = "https://kansoship.com") {
     evidence: typeof c.evidence === "string" ? c.evidence : ""
   }));
   const share = typeof json.share === "string" && json.share ? json.share : "";
-  const reportUrl = share ? `${apiBase.replace(/\/$/, "")}/?r=${encodeURIComponent(share)}` : apiBase;
+  const reportUrl = share ? `${apiBase.replace(/\/$/, "")}/r/${encodeURIComponent(share)}` : apiBase;
   return {
     version: report.version,
     kind: typeof report.kind === "string" ? report.kind : "url",
@@ -313,6 +313,25 @@ function shieldsUrl(score, grade, passed) {
   const msg = encodeURIComponent(`${score}/100 ${grade}${passed ? "" : " \u2717"}`);
   return `https://img.shields.io/badge/${label}-${msg}-${badgeColor(score, passed)}`;
 }
+var trimBase = (apiBase) => String(apiBase || "https://kansoship.com").replace(/\/+$/, "");
+function scorecardUrl(share, apiBase = "https://kansoship.com") {
+  return `${trimBase(apiBase)}/r/${encodeURIComponent(share)}`;
+}
+function liveBadgeUrl(share, apiBase = "https://kansoship.com") {
+  return `${trimBase(apiBase)}/api/badge?r=${encodeURIComponent(share)}`;
+}
+function badgeMarkdown(report, result, apiBase = "https://kansoship.com") {
+  const share = typeof report?.share === "string" ? report.share : "";
+  if (share) {
+    const reportUrl = report.reportUrl || scorecardUrl(share, apiBase);
+    return `[![KansoShip Launch Readiness](${liveBadgeUrl(share, apiBase)})](${reportUrl})`;
+  }
+  return `![score](${shieldsUrl(result.score, result.grade, result.passed)})`;
+}
+function badgeUrlFor(report, result, apiBase = "https://kansoship.com") {
+  const share = typeof report?.share === "string" ? report.share : "";
+  return share ? liveBadgeUrl(share, apiBase) : shieldsUrl(result.score, result.grade, result.passed);
+}
 function escapeCell(text) {
   return String(text ?? "").replace(/\r?\n/g, " ").replace(/\|/g, "\\|").replace(/</g, "&lt;").replace(/>/g, "&gt;").trim();
 }
@@ -337,9 +356,7 @@ function buildSummaryMarkdown(report, result, opts = {}) {
   const lines = [];
   lines.push("## \u{1F6E1}\uFE0F KansoShip Launch Guard");
   lines.push("");
-  lines.push(
-    `![score](${shieldsUrl(result.score, result.grade, result.passed)})`
-  );
+  lines.push(badgeMarkdown(report, result, apiBase));
   lines.push("");
   lines.push(
     `**${verdict}** \xB7 Score **${result.score}/100** (grade **${result.grade}**) \xB7 Target: ${report.target || "(unknown)"}`
@@ -704,7 +721,10 @@ async function run(config, deps = {}) {
     passed: String(result.passed),
     "critical-count": result.criticalCount,
     "report-url": report.reportUrl,
-    "summary-markdown": markdown
+    "summary-markdown": markdown,
+    // v1.1.0 additive outputs (existing outputs unchanged apart from report-url now using /r/<token>).
+    share: report.share || "",
+    "badge-url": badgeUrlFor(report, result, config.apiBase)
   };
   await setOutputs(outputs, env);
   const wroteSummary = await writeStepSummary(markdown, env);
@@ -784,7 +804,9 @@ async function main(argv = process.argv.slice(2), env = process.env) {
         passed: "false",
         "critical-count": "",
         "report-url": "",
-        "summary-markdown": md
+        "summary-markdown": md,
+        share: "",
+        "badge-url": ""
       },
       env
     ).catch(() => {

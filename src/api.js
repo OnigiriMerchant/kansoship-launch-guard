@@ -142,8 +142,9 @@ export function parseScanResponse(json, apiBase = "https://kansoship.com") {
       evidence: typeof c.evidence === "string" ? c.evidence : "",
     }));
   const share = typeof json.share === "string" && json.share ? json.share : "";
+  // v1.1.0: the dynamic scorecard lives at /r/<token> (legacy /?r=<token> 307-redirects there).
   const reportUrl = share
-    ? `${apiBase.replace(/\/$/, "")}/?r=${encodeURIComponent(share)}`
+    ? `${apiBase.replace(/\/$/, "")}/r/${encodeURIComponent(share)}`
     : apiBase;
   return {
     version: report.version,

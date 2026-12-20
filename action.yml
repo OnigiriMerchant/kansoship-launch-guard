@@ -60,9 +60,13 @@ outputs:
   critical-count:
     description: Number of checks with status "fail".
   report-url:
-    description: Shareable KansoShip report URL.
+    description: Shareable KansoShip scorecard URL, "<api-base>/r/<share>" (falls back to "<api-base>" when the scan returns no share token).
   summary-markdown:
     description: The Markdown summary written to the job summary.
+  share:
+    description: The KansoShip share token for this scan, or empty if the API returned none. (Added in v1.1.0.)
+  badge-url:
+    description: Live KansoShip SVG badge URL, "<api-base>/api/badge?r=<share>", or the shields.io badge URL when there is no share token. Empty if the scan could not run. (Added in v1.1.0.)
 
 runs:
   using: node20

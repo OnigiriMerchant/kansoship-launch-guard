@@ -15,6 +15,41 @@ export function shieldsUrl(score, grade, passed) {
   return `https://img.shields.io/badge/${label}-${msg}-${badgeColor(score, passed)}`;
 }
 
+const trimBase = (apiBase) =>
+  String(apiBase || "https://kansoship.com").replace(/\/+$/, "");
+
+/** Dynamic scorecard page for a share token: `${apiBase}/r/<token>`. */
+export function scorecardUrl(share, apiBase = "https://kansoship.com") {
+  return `${trimBase(apiBase)}/r/${encodeURIComponent(share)}`;
+}
+
+/** Live KansoShip SVG score badge for a share token: `${apiBase}/api/badge?r=<token>`. */
+export function liveBadgeUrl(share, apiBase = "https://kansoship.com") {
+  return `${trimBase(apiBase)}/api/badge?r=${encodeURIComponent(share)}`;
+}
+
+/**
+ * Badge Markdown for the summary / PR comment.
+ * With a share token: the live KansoShip SVG badge, linked to the /r/<token> scorecard.
+ * Without one: the static shields.io badge (not linked), as in v1.0.0.
+ */
+export function badgeMarkdown(report, result, apiBase = "https://kansoship.com") {
+  const share = typeof report?.share === "string" ? report.share : "";
+  if (share) {
+    const reportUrl = report.reportUrl || scorecardUrl(share, apiBase);
+    return `[![KansoShip Launch Readiness](${liveBadgeUrl(share, apiBase)})](${reportUrl})`;
+  }
+  return `![score](${shieldsUrl(result.score, result.grade, result.passed)})`;
+}
+
+/** Badge URL exposed as the `badge-url` output (live SVG when shared, shields.io otherwise). */
+export function badgeUrlFor(report, result, apiBase = "https://kansoship.com") {
+  const share = typeof report?.share === "string" ? report.share : "";
+  return share
+    ? liveBadgeUrl(share, apiBase)
+    : shieldsUrl(result.score, result.grade, result.passed);
+}
+
 export function escapeCell(text) {
   return String(text ?? "")
     .replace(/\r?\n/g, " ")
@@ -50,9 +85,7 @@ export function buildSummaryMarkdown(report, result, opts = {}) {
   const lines = [];
   lines.push("## 🛡️ KansoShip Launch Guard");
   lines.push("");
-  lines.push(
-    `![score](${shieldsUrl(result.score, result.grade, result.passed)})`,
-  );
+  lines.push(badgeMarkdown(report, result, apiBase));
   lines.push("");
   lines.push(
     `**${verdict}** · Score **${result.score}/100** (grade **${result.grade}**) · Target: ${report.target || "(unknown)"}`,

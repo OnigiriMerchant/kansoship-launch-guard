@@ -13,7 +13,7 @@ test("parses the real live URL scan response schema", async () => {
   assert.ok(r.checks.every((c) => ["pass", "warn", "fail"].includes(c.status)));
   assert.equal(
     r.reportUrl,
-    `https://kansoship.com/?r=${encodeURIComponent(live.share)}`,
+    `https://kansoship.com/r/${encodeURIComponent(live.share)}`,
   );
 });
 

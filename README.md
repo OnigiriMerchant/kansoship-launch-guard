@@ -51,7 +51,13 @@ shields.io badge (static message, links to KansoShip):
 [![KansoShip Launch Guard](https://img.shields.io/badge/launch%20guard-checked-2ea44f)](https://kansoship.com)
 ```
 
-To show the live score, add a workflow step that prints the `score` output, or link the badge to the shareable report URL from `report-url`.
+**Live score badge (v1.1.0):** every scan returns a share token. Use the `badge-url` and `report-url` outputs to embed the live KansoShip SVG badge, linked to the dynamic scorecard:
+
+```md
+[![KansoShip Launch Readiness](https://kansoship.com/api/badge?r=<share>)](https://kansoship.com/r/<share>)
+```
+
+The badge re-renders from the signed report token, so it always shows that scan's score and grade. For a README badge that tracks your latest run, store the newest `share` output (for example in a committed file or a gist) and point the image at it.
 
 ## Inputs
 
@@ -76,8 +82,10 @@ To show the live score, add a workflow step that prints the `score` output, or l
 | `grade` | Letter grade derived from the score: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F < 60. The API does not return a grade. |
 | `passed` | `true` if the gate passed, otherwise `false`. |
 | `critical-count` | Number of checks with status `fail`. |
-| `report-url` | Shareable report: `https://kansoship.com/?r=<share>`. |
+| `report-url` | Shareable scorecard: `https://kansoship.com/r/<share>` (falls back to `https://kansoship.com` if the scan returns no share token). Links from v1.0 (`/?r=<share>`) still redirect here. |
 | `summary-markdown` | The Markdown written to the job summary. |
+| `share` | The KansoShip share token for this scan, or empty if none was returned. *(new in v1.1.0)* |
+| `badge-url` | Live SVG badge: `https://kansoship.com/api/badge?r=<share>`, or the shields.io badge URL if there is no share token. Empty if the scan could not run. *(new in v1.1.0)* |
 
 ### Exit codes
 
@@ -94,7 +102,7 @@ To show the live score, add a workflow step that prints the `score` output, or l
 ```md
 ## 🛡️ KansoShip Launch Guard
 
-![score](https://img.shields.io/badge/launch%20guard-68%2F100%20D%20%E2%9C%97-orange)
+[![KansoShip Launch Readiness](https://kansoship.com/api/badge?r=...)](https://kansoship.com/r/...)
 
 **❌ Failed** · Score **68/100** (grade **D**) · Target: https://kansoship.com/
 
@@ -116,10 +124,21 @@ Gate: min-score `75`, fail-on-critical `true` · ✅ 7 passed · ⚠️ 5 warnin
 
 > 🇯🇵 **Japan check:** No Tokushoho (特定商取引法) disclosure was detected. ...
 
-📄 [Open the full shareable report on KansoShip](https://kansoship.com/?r=...)
+📄 [Open the full shareable report on KansoShip](https://kansoship.com/r/...)
 ```
 
+Since **v1.1.0**, the PR comment and job summary show the **live KansoShip SVG score badge** (`/api/badge?r=<share>`), and clicking it opens the **dynamic scorecard** (`/r/<share>`). If KansoShip returns no share token, the summary falls back to the v1.0 shields.io badge.
+
 The PR comment is **idempotent**: the action looks for its hidden marker and updates that comment on later runs, so a PR never collects duplicate comments.
+
+## Changelog
+
+### v1.1.0
+
+- PR comments and job summaries now embed the live KansoShip SVG score badge: `[![KansoShip Launch Readiness](<api-base>/api/badge?r=<share>)](<report-url>)`.
+- `report-url` (and the "Open the full shareable report" link) now points to the dynamic scorecard `<api-base>/r/<share>` instead of `<api-base>/?r=<share>`.
+- New outputs `share` and `badge-url`. Existing outputs keep their names and meaning.
+- No share token: unchanged shields.io badge and `<api-base>` report link.
 
 ## 🇯🇵 Japan / Tokushoho check
 
@@ -226,8 +245,12 @@ jobs:
 | `grade` | スコアから算出した評価（A: 90 以上、B: 80 以上、C: 70 以上、D: 60 以上、F: 60 未満）。 |
 | `passed` | 合格なら `true`。 |
 | `critical-count` | `fail` のチェック数。 |
-| `report-url` | 共有用レポートの URL。 |
+| `report-url` | 共有用スコアカードの URL（`https://kansoship.com/r/<share>`）。 |
 | `summary-markdown` | ジョブサマリーに出力した Markdown。 |
+| `share` | このスキャンの共有トークン（返されなかった場合は空）。 |
+| `badge-url` | ライブ SVG バッジの URL（`https://kansoship.com/api/badge?r=<share>`）。 |
+
+v1.1.0 から、PR コメントとジョブサマリーには **ライブの KansoShip SVG スコアバッジ** が表示され、クリックすると **動的スコアカード**（`/r/<share>`）が開きます。
 
 ## 🇯🇵 特定商取引法チェック
 

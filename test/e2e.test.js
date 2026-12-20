@@ -99,7 +99,24 @@ test("bundled action: PR run writes outputs + step summary, comments once, updat
       assert.equal(r.outputs.grade, "D");
       assert.equal(r.outputs.passed, "false");
       assert.equal(r.outputs["critical-count"], "3");
-      assert.match(r.outputs["report-url"], /^http:\/\/127\.0\.0\.1:\d+\/\?r=/);
+      assert.match(r.outputs["report-url"], /^http:\/\/127\.0\.0\.1:\d+\/r\//);
+      assert.equal(r.outputs.share, live.share);
+      assert.equal(
+        r.outputs["badge-url"],
+        `${srv.base}/api/badge?r=${encodeURIComponent(live.share)}`,
+      );
+      assert.ok(
+        r.summary.includes(
+          `[![KansoShip Launch Readiness](${srv.base}/api/badge?r=${encodeURIComponent(live.share)})](${r.outputs["report-url"]})`,
+        ),
+      );
+      assert.ok(
+        comments.every((c) =>
+          c.body.includes(
+            `[![KansoShip Launch Readiness](${srv.base}/api/badge?r=${encodeURIComponent(live.share)})](${r.outputs["report-url"]})`,
+          ),
+        ),
+      );
       assert.match(r.outputs["summary-markdown"], /KansoShip Launch Guard/);
       assert.match(r.summary, /Category breakdown/);
       assert.match(r.stdout, /::error::KansoShip Launch Guard: Score 68/);

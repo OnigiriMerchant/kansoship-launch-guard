@@ -27,7 +27,7 @@ test("step summary contains badge, verdict, categories, findings, Japan callout 
     failOnCritical: true,
   });
   assert.match(md, /^## 🛡️ KansoShip Launch Guard/);
-  assert.match(md, /!\[score\]\(https:\/\/img\.shields\.io\/badge\//);
+  assert.match(md, /\[!\[KansoShip Launch Readiness\]\(https:\/\/kansoship\.com\/api\/badge\?r=/);
   assert.match(md, /\*\*❌ Failed\*\*/);
   assert.match(md, /Score \*\*68\/100\*\* \(grade \*\*D\*\*\)/);
   for (const cat of [
@@ -42,7 +42,7 @@ test("step summary contains badge, verdict, categories, findings, Japan callout 
   assert.match(md, /🇯🇵 \*\*Japan check:\*\*/);
   assert.match(
     md,
-    /\[Open the full shareable report on KansoShip\]\(https:\/\/kansoship\.com\/\?r=/,
+    /\[Open the full shareable report on KansoShip\]\(https:\/\/kansoship\.com\/r\//,
   );
   assert.match(md, /Automated Launch Pack/);
 });

@@ -1,7 +1,7 @@
 import { appendFile } from "node:fs/promises";
 import { scanTarget, ScanError } from "./api.js";
 import { evaluate } from "./evaluate.js";
-import { buildSummaryMarkdown, buildCommentBody } from "./summary.js";
+import { buildSummaryMarkdown, buildCommentBody, badgeUrlFor } from "./summary.js";
 import { readConfig, InputError } from "./inputs.js";
 import { readEventContext, upsertPrComment } from "./github.js";
 
@@ -78,6 +78,9 @@ export async function run(config, deps = {}) {
     "critical-count": result.criticalCount,
     "report-url": report.reportUrl,
     "summary-markdown": markdown,
+    // v1.1.0 additive outputs (existing outputs unchanged apart from report-url now using /r/<token>).
+    share: report.share || "",
+    "badge-url": badgeUrlFor(report, result, config.apiBase),
   };
   await setOutputs(outputs, env);
   const wroteSummary = await writeStepSummary(markdown, env);
@@ -161,6 +164,8 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
         "critical-count": "",
         "report-url": "",
         "summary-markdown": md,
+        share: "",
+        "badge-url": "",
       },
       env,
     ).catch(() => {});
