@@ -1,0 +1,82 @@
+name: Release v1.2.0
+
+# One-shot: creates the annotated v1.2.0 tag on the v1.2.0 release commit (b0dca6b),
+# moves the v1 tag (and the same-named v1 branch) to it, and publishes the v1.2.0 GitHub Release.
+# The v1.0.0 and v1.1.0 tags are left untouched.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/release-v1.2.0.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify CI passed on the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA="b0dca6bc7779f84cabf37f023704809ef8dc2c25"
+          for i in $(seq 1 30); do
+            C="$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=$SHA" --jq '[.workflow_runs[] | select(.event=="push")][0] | "\(.status) \(.conclusion)"')"
+            echo "CI: $C"
+            case "$C" in
+              "completed success") exit 0 ;;
+              "completed "*) echo "CI did not pass"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Timed out waiting for CI"; exit 1
+      - name: Create annotated v1.2.0 tag, move v1, publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA="b0dca6bc7779f84cabf37f023704809ef8dc2c25"
+          REPO="${{ github.repository }}"
+          git merge-base --is-ancestor "$SHA" HEAD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          grep -n 'using:' <(git show "$SHA:action.yml")
+          git show "$SHA:action.yml" | grep -q 'using: node24'
+          cat > /tmp/notes.md <<'EOF'
+          ## What's new in v1.2.0
+
+          **Node 24 runtime**
+          - Switches the action runtime from `node20` (removed by GitHub Actions on 2026-09-23) to `node24`.
+          - `engines.node` is now `>=24`; CI runs on Node 24.
+
+          **Maintenance**
+          - `npm run check` is fixed (it pointed at a missing `scripts/check.mjs`).
+          - CI uses `actions/checkout@v7` and `actions/setup-node@v7`.
+
+          **Drop-in `@v1` compatibility**
+          - No input or output changes and no breaking changes. Workflows using `OnigiriMerchant/kansoship-launch-guard@v1` get v1.2.0 automatically.
+
+          **Full changelog:** https://github.com/OnigiriMerchant/kansoship-launch-guard/compare/v1.1.0...v1.2.0
+          EOF
+          sed -i 's/^          //' /tmp/notes.md
+          git tag -f -a v1.2.0 "$SHA" -m "v1.2.0: Node 24 runtime"
+          git push -f origin refs/tags/v1.2.0
+          git tag -f -a v1 "$SHA" -m "v1 -> v1.2.0 (Node 24 runtime)"
+          git push -f origin refs/tags/v1
+          if git ls-remote --exit-code --heads origin "refs/heads/v1" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$REPO/git/refs/heads/v1" -f sha="$SHA" -F force=false
+          fi
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            gh release edit v1.2.0 --title "v1.2.0 — Node 24 runtime" --notes-file /tmp/notes.md
+          else
+            gh release create v1.2.0 --verify-tag --title "v1.2.0 — Node 24 runtime" --notes-file /tmp/notes.md --latest
+          fi
+          echo "--- refs ---"
+          git ls-remote origin
+          gh release view v1.2.0 --json tagName,name,url,isDraft,isPrerelease,targetCommitish
