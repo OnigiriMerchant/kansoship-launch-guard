@@ -1,0 +1,49 @@
+name: Smoke test tags
+
+# Manual smoke test: runs the published action at @v1.2.0 and @v1 against a public URL
+# on GitHub's live runners, and prints each tag's runtime + outputs.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public URL to scan
+        required: false
+        default: "https://kansoship.com"
+
+permissions:
+  contents: read
+
+jobs:
+  v1-2-0:
+    name: "@v1.2.0"
+    runs-on: ubuntu-latest
+    steps:
+      - name: KansoShip Launch Guard @v1.2.0
+        id: guard
+        uses: OnigiriMerchant/kansoship-launch-guard@v1.2.0
+        with:
+          url: ${{ inputs.url }}
+          comment-on-pr: "false"
+      - name: Show outputs
+        if: always()
+        run: |
+          echo "tag=@v1.2.0"
+          echo "score=${{ steps.guard.outputs.score }} grade=${{ steps.guard.outputs.grade }} passed=${{ steps.guard.outputs.passed }} critical=${{ steps.guard.outputs.critical-count }}"
+          echo "report=${{ steps.guard.outputs.report-url }}"
+
+  v1:
+    name: "@v1"
+    runs-on: ubuntu-latest
+    steps:
+      - name: KansoShip Launch Guard @v1
+        id: guard
+        uses: OnigiriMerchant/kansoship-launch-guard@v1
+        with:
+          url: ${{ inputs.url }}
+          comment-on-pr: "false"
+      - name: Show outputs
+        if: always()
+        run: |
+          echo "tag=@v1"
+          echo "score=${{ steps.guard.outputs.score }} grade=${{ steps.guard.outputs.grade }} passed=${{ steps.guard.outputs.passed }} critical=${{ steps.guard.outputs.critical-count }}"
+          echo "report=${{ steps.guard.outputs.report-url }}"
