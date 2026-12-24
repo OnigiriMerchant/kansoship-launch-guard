@@ -1,4 +1,4 @@
-// KansoShip Launch Guard v1.1.0 — generated from src/ by `npm run build`. Do not edit by hand.
+// KansoShip Launch Guard v1.2.0 — generated from src/ by `npm run build`. Do not edit by hand.
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;

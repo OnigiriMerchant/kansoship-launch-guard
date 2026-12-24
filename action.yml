@@ -69,5 +69,5 @@ outputs:
     description: Live KansoShip SVG badge URL, "<api-base>/api/badge?r=<share>", or the shields.io badge URL when there is no share token. Empty if the scan could not run. (Added in v1.1.0.)
 
 runs:
-  using: node20
+  using: node24
   main: action/index.js

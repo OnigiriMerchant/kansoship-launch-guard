@@ -171,7 +171,7 @@ npm test        # build + node --test
 ```
 
 ```
-action.yml                 Action metadata (runs: node20, main: action/index.js)
+action.yml                 Action metadata (runs: node24, main: action/index.js)
 action/index.js            Bundled, dependency-free entrypoint (committed)
 action/package.json        Marks the bundle as CommonJS
 src/                       Source: api, evaluate, summary, github (PR comments), inputs, main

@@ -248,5 +248,5 @@ test("v1.1: action.yml declares the new outputs and documents /r/<share>", async
   const pkg = JSON.parse(
     await readFile(path.join(here, "..", "package.json"), "utf8"),
   );
-  assert.equal(pkg.version, "1.1.0");
+  assert.equal(pkg.version, "1.2.0");
 });
