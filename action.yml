@@ -1,6 +1,6 @@
 name: KansoShip Launch Guard
 description: >-
-  Scan a public URL or GitHub repo with KansoShip's 15-point launch-readiness scan
+  Scan a public URL or GitHub repo with KansoShip's 16-point launch-readiness scan
   (security, billing, SEO, Japan legal / Tokushoho), write a job summary, comment on the PR,
   and fail the check when the score is below your threshold or critical checks fail.
 author: KansoShip

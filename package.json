@@ -1,7 +1,7 @@
 {
   "name": "launch-guard",
   "version": "1.2.0",
-  "description": "KansoShip Launch Guard — GitHub Action that runs KansoShip's 15-point launch-readiness scan in CI.",
+  "description": "KansoShip Launch Guard — GitHub Action that runs KansoShip's 16-point launch-readiness scan in CI.",
   "main": "action/index.js",
   "directories": {
     "example": "examples",

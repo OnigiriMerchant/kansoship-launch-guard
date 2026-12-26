@@ -48,6 +48,7 @@ var CHECKS = {
   faviconViewport: { pillar: "launch", weight: 5 },
   privacy: { pillar: "japan", weight: 6 },
   terms: { pillar: "japan", weight: 5 },
+  refund: { pillar: "japan", weight: 5 },
   tokushoho: { pillar: "japan", weight: 5 }
 };
 var TITLES = {
@@ -73,6 +74,7 @@ var TITLES = {
       faviconViewport: "Favicon and mobile viewport",
       privacy: "Privacy policy",
       terms: "Terms of service",
+      refund: "Refund policy",
       tokushoho: "Tokushoho / \u7279\u5B9A\u5546\u53D6\u5F15\u6CD5"
     }
   },
@@ -98,6 +100,7 @@ var TITLES = {
       faviconViewport: "favicon \u3068 viewport",
       privacy: "\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC\u30DD\u30EA\u30B7\u30FC",
       terms: "\u5229\u7528\u898F\u7D04",
+      refund: "\u8FD4\u91D1\u30DD\u30EA\u30B7\u30FC",
       tokushoho: "\u7279\u5B9A\u5546\u53D6\u5F15\u6CD5\u306B\u57FA\u3065\u304F\u8868\u8A18"
     }
   }
@@ -413,7 +416,7 @@ function buildSummaryMarkdown(report, result, opts = {}) {
   } else {
     lines.push("### Findings");
     lines.push("");
-    lines.push("All 15 checks passed. \u{1F389}");
+    lines.push(`All ${report.checks.length} checks passed. \u{1F389}`);
     lines.push("");
   }
   const tokushoho = report.checks.find((c) => c.id === "tokushoho");
@@ -428,7 +431,7 @@ function buildSummaryMarkdown(report, result, opts = {}) {
   );
   lines.push("");
   lines.push(
-    `Scanned by [KansoShip](${apiBase}) \u2014 free 15-point launch-readiness scans. Pro (continuous deploy checks, private repos, automated fix PRs) and the Automated Launch Pack (EN/JP launch + Tokushoho kit) are in early access.`
+    `Scanned by [KansoShip](${apiBase}) \u2014 free 16-point launch-readiness scans. Pro (continuous deploy checks, private repos, automated fix PRs) and the Automated Launch Pack (EN/JP launch + Tokushoho kit) are in early access.`
   );
   lines.push("");
   return lines.join("\n");

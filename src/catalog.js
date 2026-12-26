@@ -1,5 +1,8 @@
 // Check catalog mirrored from the live kansoship.com scanner UI bundle.
-// Verified 2026-12-20: score == sum(weight of pass) + 0.5 * sum(weight of warn), total weight 100.
+// Verified 2026-12-20 (15 checks) and 2026-12-27 (16 checks, adds refund).
+// Raw score = sum(weight of pass) + 0.5 * sum(weight of warn). With 15 checks the
+// weights totalled 100; with refund (weight 5) they total 105, and the API returns
+// the score normalized to 0-100. Pillar scores are percentages, so they are unaffected.
 export const PILLARS = ["security", "billing", "launch", "japan"];
 
 export const CHECKS = {
@@ -17,6 +20,7 @@ export const CHECKS = {
   faviconViewport: { pillar: "launch", weight: 5 },
   privacy: { pillar: "japan", weight: 6 },
   terms: { pillar: "japan", weight: 5 },
+  refund: { pillar: "japan", weight: 5 },
   tokushoho: { pillar: "japan", weight: 5 },
 };
 
@@ -43,6 +47,7 @@ export const TITLES = {
       faviconViewport: "Favicon and mobile viewport",
       privacy: "Privacy policy",
       terms: "Terms of service",
+      refund: "Refund policy",
       tokushoho: "Tokushoho / 特定商取引法",
     },
   },
@@ -68,6 +73,7 @@ export const TITLES = {
       faviconViewport: "favicon と viewport",
       privacy: "プライバシーポリシー",
       terms: "利用規約",
+      refund: "返金ポリシー",
       tokushoho: "特定商取引法に基づく表記",
     },
   },

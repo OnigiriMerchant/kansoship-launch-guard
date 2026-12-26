@@ -2,9 +2,9 @@
 
 [![launch guard: ready](badges/launch-ready.svg)](https://kansoship.com)
 
-**Run [KansoShip](https://kansoship.com)'s free 15-point launch-readiness scan in your CI.** On every pull request it scans a public URL (preview deploy or production) or a public GitHub repo, writes a job summary, keeps one up-to-date PR comment, and fails the check when your launch bar isn't met.
+**Run [KansoShip](https://kansoship.com)'s free 16-point launch-readiness scan in your CI.** On every pull request it scans a public URL (preview deploy or production) or a public GitHub repo, writes a job summary, keeps one up-to-date PR comment, and fails the check when your launch bar isn't met.
 
-Checks cover four areas: **Security & Secrets**, **Billing & Auth Hygiene**, **Launch & SEO Readiness**, and **Japan Market / Legal**, including the **Tokushoho (特定商取引法)** disclosure check.
+Checks cover four areas: **Security & Secrets**, **Billing & Auth Hygiene**, **Launch & SEO Readiness**, and **Japan Market / Legal**, including the **refund policy** check and the **Tokushoho (特定商取引法)** disclosure check. See the public dataset behind the checks on the [KansoShip proof page](https://kansoship.com/proof).
 
 > **Current release: [v1.2.0](https://github.com/OnigiriMerchant/kansoship-launch-guard/releases/tag/v1.2.0).** It runs on the **Node 24** runtime, and the `@v1` tag now points to v1.2.0, so workflows using `@v1` no longer show the Node 20 deprecation warning. Pin `@v1.2.0` if you want an exact version.
 
@@ -199,9 +199,9 @@ MIT
 
 [![launch guard: ready](badges/launch-ready.svg)](https://kansoship.com/?lang=ja)
 
-**[KansoShip](https://kansoship.com/?lang=ja) の無料 15 項目の公開準備スキャンを CI で実行します。** プルリクエストごとに、公開 URL（プレビュー環境や本番環境）または公開 GitHub リポジトリをスキャンし、ジョブサマリーを出力します。PR コメントは 1 件だけを更新し続け、基準を満たさない場合はチェックを失敗させます。
+**[KansoShip](https://kansoship.com/?lang=ja) の無料 16 項目の公開準備スキャンを CI で実行します。** プルリクエストごとに、公開 URL（プレビュー環境や本番環境）または公開 GitHub リポジトリをスキャンし、ジョブサマリーを出力します。PR コメントは 1 件だけを更新し続け、基準を満たさない場合はチェックを失敗させます。
 
-チェック対象は **セキュリティと秘密情報**、**課金と認証の衛生**、**公開と SEO の準備**、**日本市場と法務** の 4 分野です。**特定商取引法に基づく表記** のチェックも含まれます。
+チェック対象は **セキュリティと秘密情報**、**課金と認証の衛生**、**公開と SEO の準備**、**日本市場と法務** の 4 分野です。**返金ポリシー** と **特定商取引法に基づく表記** のチェックも含まれます。チェックの根拠となる公開データは [KansoShip の検証ページ](https://kansoship.com/proof?lang=ja) で確認できます。
 
 > **最新版は [v1.2.0](https://github.com/OnigiriMerchant/kansoship-launch-guard/releases/tag/v1.2.0) です。** Node 24 ランタイムで動作し、`@v1` タグも v1.2.0 を指しているため、`@v1` を指定したワークフローで Node 20 の非推奨警告は出ません。
 
@@ -266,5 +266,5 @@ v1.1.0 から、PR コメントとジョブサマリーには **ライブの Kan
 
 日本のお客様に販売する場合、特定商取引法に基づく表記（販売業者名、住所、連絡先、価格、支払時期、返品・解約条件など）を掲載し、フッターやチェックアウトからリンクする必要があります。Launch Guard は表記が見つからない場合に重大な指摘として表示し、サマリーに日本向けの注意書きを追加します。
 
-- 無料の15項目Webスキャン: [kansoship.com（日本語）](https://kansoship.com/?lang=ja)
+- 無料の16項目Webスキャン: [kansoship.com（日本語）](https://kansoship.com/?lang=ja)
 - Launch Guard の導入・セキュリティヘッダー・Stripe Webhook・特商法まで網羅したガイド本（¥1,000・第1〜2章は無料公開）: [個人開発Webアプリ 本番公開前チェックリスト（Zenn）](https://zenn.dev/kansoship/books/kansoship-launch-checklist)

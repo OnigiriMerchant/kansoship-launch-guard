@@ -159,7 +159,7 @@ export function buildSummaryMarkdown(report, result, opts = {}) {
   } else {
     lines.push("### Findings");
     lines.push("");
-    lines.push("All 15 checks passed. 🎉");
+    lines.push(`All ${report.checks.length} checks passed. 🎉`);
     lines.push("");
   }
 
@@ -176,7 +176,7 @@ export function buildSummaryMarkdown(report, result, opts = {}) {
   );
   lines.push("");
   lines.push(
-    `Scanned by [KansoShip](${apiBase}) — free 15-point launch-readiness scans. Pro (continuous deploy checks, private repos, automated fix PRs) and the Automated Launch Pack (EN/JP launch + Tokushoho kit) are in early access.`,
+    `Scanned by [KansoShip](${apiBase}) — free 16-point launch-readiness scans. Pro (continuous deploy checks, private repos, automated fix PRs) and the Automated Launch Pack (EN/JP launch + Tokushoho kit) are in early access.`,
   );
   lines.push("");
   return lines.join("\n");
