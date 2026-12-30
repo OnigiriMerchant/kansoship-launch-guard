@@ -46,7 +46,7 @@ test("bundled action exists", async () => {
 });
 
 test("bundled action: PR run writes outputs + step summary, comments once, updates on rerun, fails gate", async () => {
-  const live = await fixture("live-url-kansoship.json");
+  const live = await fixture("live-url-example.json");
   const comments = [];
   const srv = await startServer((req, body) => {
     if (req.url === "/api/scan") return { status: 200, body: live };
@@ -85,7 +85,7 @@ test("bundled action: PR run writes outputs + step summary, comments once, updat
           GITHUB_API_URL: srv.base,
           GITHUB_OUTPUT: outFile,
           GITHUB_STEP_SUMMARY: sumFile,
-          INPUT_URL: "https://kansoship.com",
+          INPUT_URL: "https://example.com",
           "INPUT_API-BASE": srv.base,
           "INPUT_GITHUB-TOKEN": "tok",
         }),
@@ -95,10 +95,10 @@ test("bundled action: PR run writes outputs + step summary, comments once, updat
     }
     for (const r of results) {
       assert.equal(r.code, 1, r.stdout + r.stderr);
-      assert.equal(r.outputs.score, "68");
-      assert.equal(r.outputs.grade, "D");
+      assert.equal(r.outputs.score, "42");
+      assert.equal(r.outputs.grade, "F");
       assert.equal(r.outputs.passed, "false");
-      assert.equal(r.outputs["critical-count"], "3");
+      assert.equal(r.outputs["critical-count"], String(live.report.checks.filter((c) => c.status === "fail").length));
       assert.match(r.outputs["report-url"], /^http:\/\/127\.0\.0\.1:\d+\/r\//);
       assert.equal(r.outputs.share, live.share);
       assert.equal(
@@ -119,7 +119,7 @@ test("bundled action: PR run writes outputs + step summary, comments once, updat
       );
       assert.match(r.outputs["summary-markdown"], /KansoShip Launch Guard/);
       assert.match(r.summary, /Category breakdown/);
-      assert.match(r.stdout, /::error::KansoShip Launch Guard: Score 68/);
+      assert.match(r.stdout, /::error::KansoShip Launch Guard: Score 42/);
     }
     assert.match(results[0].stdout, /Created KansoShip Launch Guard comment/);
     assert.match(
@@ -134,18 +134,34 @@ test("bundled action: PR run writes outputs + step summary, comments once, updat
 });
 
 test("bundled action: passes with relaxed gate and exits 0", async () => {
+  const live = await fixture("live-url-example.json");
+  const srv = await startServer(() => ({ status: 200, body: live }));
+  try {
+    const r = await runAction({
+      INPUT_URL: "https://example.com",
+      "INPUT_API-BASE": srv.base,
+      "INPUT_MIN-SCORE": "40",
+      "INPUT_FAIL-ON-CRITICAL": "false",
+      GITHUB_EVENT_NAME: "push",
+    });
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /passed with score 42/);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("bundled action: a 100 score from the API passes the default gate", async () => {
   const live = await fixture("live-url-kansoship.json");
   const srv = await startServer(() => ({ status: 200, body: live }));
   try {
     const r = await runAction({
       INPUT_URL: "https://kansoship.com",
       "INPUT_API-BASE": srv.base,
-      "INPUT_MIN-SCORE": "60",
-      "INPUT_FAIL-ON-CRITICAL": "false",
       GITHUB_EVENT_NAME: "push",
     });
     assert.equal(r.code, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /passed with score 68/);
+    assert.match(r.stdout, /passed with score 100\/100 \(grade A\)/);
   } finally {
     await srv.close();
   }

@@ -1,4 +1,4 @@
-// KansoShip Launch Guard v1.2.0 — generated from src/ by `npm run build`. Do not edit by hand.
+// KansoShip Launch Guard v1.2.1 — generated from src/ by `npm run build`. Do not edit by hand.
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -34,22 +34,22 @@ var import_promises2 = require("node:fs/promises");
 // src/catalog.js
 var PILLARS = ["security", "billing", "launch", "japan"];
 var CHECKS = {
-  https: { pillar: "security", weight: 8 },
-  hsts: { pillar: "security", weight: 6 },
-  csp: { pillar: "security", weight: 8 },
-  browserHeaders: { pillar: "security", weight: 6 },
-  secrets: { pillar: "security", weight: 10 },
-  stripe: { pillar: "billing", weight: 8 },
-  dataAccess: { pillar: "billing", weight: 8 },
-  apiHygiene: { pillar: "billing", weight: 7 },
-  titleMeta: { pillar: "launch", weight: 7 },
-  openGraph: { pillar: "launch", weight: 5 },
-  crawlFiles: { pillar: "launch", weight: 6 },
-  faviconViewport: { pillar: "launch", weight: 5 },
-  privacy: { pillar: "japan", weight: 6 },
-  terms: { pillar: "japan", weight: 5 },
-  refund: { pillar: "japan", weight: 5 },
-  tokushoho: { pillar: "japan", weight: 5 }
+  https: { pillar: "security" },
+  hsts: { pillar: "security" },
+  csp: { pillar: "security" },
+  browserHeaders: { pillar: "security" },
+  secrets: { pillar: "security" },
+  stripe: { pillar: "billing" },
+  dataAccess: { pillar: "billing" },
+  apiHygiene: { pillar: "billing" },
+  titleMeta: { pillar: "launch" },
+  openGraph: { pillar: "launch" },
+  crawlFiles: { pillar: "launch" },
+  faviconViewport: { pillar: "launch" },
+  privacy: { pillar: "japan" },
+  terms: { pillar: "japan" },
+  refund: { pillar: "japan" },
+  tokushoho: { pillar: "japan" }
 };
 var TITLES = {
   en: {
@@ -127,7 +127,7 @@ var ScanError = class extends Error {
   }
 };
 var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-var VERSION = "1.0.0";
+var VERSION = "1.2.1";
 async function scanTarget(target, opts = {}) {
   const {
     apiBase = "https://kansoship.com",
@@ -211,6 +211,30 @@ async function scanTarget(target, opts = {}) {
   throw lastError;
 }
 var STATUSES = /* @__PURE__ */ new Set(["pass", "warn", "fail"]);
+var GRADES = /* @__PURE__ */ new Set(["A", "B", "C", "D", "F"]);
+function pick(report, json, key) {
+  if (report && report[key] !== void 0 && report[key] !== null) return report[key];
+  return json ? json[key] : void 0;
+}
+function parsePillars(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new ScanError('Unexpected KansoShip response: missing "pillars".', {
+      code: "bad_response"
+    });
+  }
+  const out = {};
+  for (const p of PILLARS) {
+    const src = raw[p] && typeof raw[p] === "object" ? raw[p] : {};
+    const score = Number(src.score);
+    out[p] = {
+      score: Number.isFinite(score) ? score : 0,
+      pass: Number.isFinite(Number(src.pass)) ? Number(src.pass) : 0,
+      warn: Number.isFinite(Number(src.warn)) ? Number(src.warn) : 0,
+      fail: Number.isFinite(Number(src.fail)) ? Number(src.fail) : 0
+    };
+  }
+  return out;
+}
 function parseScanResponse(json, apiBase = "https://kansoship.com") {
   const report = json && json.report;
   if (!report || typeof report !== "object") {
@@ -218,24 +242,37 @@ function parseScanResponse(json, apiBase = "https://kansoship.com") {
       code: "bad_response"
     });
   }
-  const score = Number(report.score);
+  const score = Number(pick(report, json, "score"));
   if (!Number.isFinite(score) || score < 0 || score > 100) {
     throw new ScanError(
-      'Unexpected KansoShip response: "report.score" is not a 0-100 number.',
+      'Unexpected KansoShip response: "score" is not a 0-100 number.',
       { code: "bad_response" }
     );
   }
-  if (!Array.isArray(report.checks)) {
+  const gradeRaw = pick(report, json, "grade");
+  const grade = typeof gradeRaw === "string" ? gradeRaw.trim().toUpperCase() : "";
+  if (!GRADES.has(grade)) {
+    throw new ScanError('Unexpected KansoShip response: missing letter "grade".', {
+      code: "bad_response"
+    });
+  }
+  const pillars = parsePillars(pick(report, json, "pillars"));
+  const checksRaw = Array.isArray(report.checks) ? report.checks : Array.isArray(json.checks) ? json.checks : null;
+  if (!Array.isArray(checksRaw)) {
     throw new ScanError(
-      'Unexpected KansoShip response: "report.checks" is not an array.',
+      'Unexpected KansoShip response: "checks" is not an array.',
       { code: "bad_response" }
     );
   }
-  const checks = report.checks.filter((c) => c && typeof c.id === "string").map((c) => ({
-    id: c.id,
-    status: STATUSES.has(c.status) ? c.status : "warn",
-    evidence: typeof c.evidence === "string" ? c.evidence : ""
-  }));
+  const checks = checksRaw.filter((c) => c && typeof c.id === "string").map((c) => {
+    const row = {
+      id: c.id,
+      status: STATUSES.has(c.status) ? c.status : "warn",
+      evidence: typeof c.evidence === "string" ? c.evidence : ""
+    };
+    if (typeof c.detail === "string" && c.detail) row.detail = c.detail;
+    return row;
+  });
   const share = typeof json.share === "string" && json.share ? json.share : "";
   const reportUrl = share ? `${apiBase.replace(/\/$/, "")}/r/${encodeURIComponent(share)}` : apiBase;
   return {
@@ -245,6 +282,8 @@ function parseScanResponse(json, apiBase = "https://kansoship.com") {
     scannedAt: typeof report.scannedAt === "string" ? report.scannedAt : "",
     githubRateLimited: Boolean(report.githubRateLimited),
     score,
+    grade,
+    pillars,
     checks,
     share,
     reportUrl
@@ -252,29 +291,24 @@ function parseScanResponse(json, apiBase = "https://kansoship.com") {
 }
 
 // src/evaluate.js
-function gradeFor(score) {
-  if (score >= 90) return "A";
-  if (score >= 80) return "B";
-  if (score >= 70) return "C";
-  if (score >= 60) return "D";
-  return "F";
-}
-function pillarBreakdown(checks) {
+function emptyPillars() {
   const out = {};
-  for (const p of PILLARS)
-    out[p] = { earned: 0, possible: 0, pass: 0, warn: 0, fail: 0, score: 0 };
-  for (const c of checks) {
-    const meta = CHECKS[c.id];
-    if (!meta) continue;
-    const b = out[meta.pillar];
-    b.possible += meta.weight;
-    if (c.status === "pass") b.earned += meta.weight;
-    else if (c.status === "warn") b.earned += meta.weight / 2;
-    b[c.status] += 1;
-  }
+  for (const p of PILLARS) out[p] = { score: 0, pass: 0, warn: 0, fail: 0 };
+  return out;
+}
+function takePillars(raw) {
+  const out = emptyPillars();
+  if (!raw || typeof raw !== "object") return out;
   for (const p of PILLARS) {
-    const b = out[p];
-    b.score = b.possible ? Math.round(b.earned / b.possible * 100) : 0;
+    const src = raw[p];
+    if (!src || typeof src !== "object") continue;
+    const score = Number(src.score);
+    out[p] = {
+      score: Number.isFinite(score) ? score : 0,
+      pass: Number.isFinite(Number(src.pass)) ? Number(src.pass) : 0,
+      warn: Number.isFinite(Number(src.warn)) ? Number(src.warn) : 0,
+      fail: Number.isFinite(Number(src.fail)) ? Number(src.fail) : 0
+    };
   }
   return out;
 }
@@ -292,7 +326,7 @@ function evaluate(report, { minScore = 75, failOnCritical = true } = {}) {
   }
   return {
     score: report.score,
-    grade: gradeFor(report.score),
+    grade: report.grade,
     passed: reasons.length === 0,
     criticalCount: critical.length,
     warningCount: warnings.length,
@@ -300,21 +334,21 @@ function evaluate(report, { minScore = 75, failOnCritical = true } = {}) {
     critical,
     warnings,
     reasons,
-    pillars: pillarBreakdown(report.checks)
+    pillars: takePillars(report.pillars)
   };
 }
 
 // src/summary.js
 var COMMENT_MARKER = "<!-- kansoship-launch-guard -->";
 var ICON = { pass: "\u2705", warn: "\u26A0\uFE0F", fail: "\u274C" };
-function badgeColor(score, passed) {
-  if (!passed) return score >= 60 ? "orange" : "red";
-  return score >= 90 ? "brightgreen" : "green";
+function badgeColor(grade, passed) {
+  if (!passed) return grade === "F" ? "red" : "orange";
+  return grade === "A" ? "brightgreen" : "green";
 }
 function shieldsUrl(score, grade, passed) {
   const label = encodeURIComponent("launch guard");
   const msg = encodeURIComponent(`${score}/100 ${grade}${passed ? "" : " \u2717"}`);
-  return `https://img.shields.io/badge/${label}-${msg}-${badgeColor(score, passed)}`;
+  return `https://img.shields.io/badge/${label}-${msg}-${badgeColor(grade, passed)}`;
 }
 var trimBase = (apiBase) => String(apiBase || "https://kansoship.com").replace(/\/+$/, "");
 function scorecardUrl(share, apiBase = "https://kansoship.com") {

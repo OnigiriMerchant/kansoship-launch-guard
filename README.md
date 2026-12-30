@@ -4,9 +4,11 @@
 
 **Run [KansoShip](https://kansoship.com)'s free 16-point launch-readiness scan in your CI.** On every pull request it scans a public URL (preview deploy or production) or a public GitHub repo, writes a job summary, keeps one up-to-date PR comment, and fails the check when your launch bar isn't met.
 
+KansoShip scores your site across security, billing, launch readiness, and Japanese requirements. Try the free scan at https://kansoship.com.
+
 Checks cover four areas: **Security & Secrets**, **Billing & Auth Hygiene**, **Launch & SEO Readiness**, and **Japan Market / Legal**, including the **refund policy** check and the **Tokushoho (特定商取引法)** disclosure check. See the public dataset behind the checks on the [KansoShip proof page](https://kansoship.com/proof).
 
-> **Current release: [v1.2.0](https://github.com/OnigiriMerchant/kansoship-launch-guard/releases/tag/v1.2.0).** It runs on the **Node 24** runtime, and the `@v1` tag now points to v1.2.0, so workflows using `@v1` no longer show the Node 20 deprecation warning. Pin `@v1.2.0` if you want an exact version.
+> **Current release: [v1.2.1](https://github.com/OnigiriMerchant/kansoship-launch-guard/releases/tag/v1.2.1).** It uses the score, grade, and category results returned by KansoShip. The `@v1` tag points to the latest v1 release. Pin `@v1.2.1` if you want an exact version.
 
 ---
 
@@ -81,7 +83,7 @@ The badge re-renders from the signed report token, so it always shows that scan'
 | Output | Description |
 |---|---|
 | `score` | Launch-readiness score, 0–100, as returned by KansoShip. |
-| `grade` | Letter grade derived from the score: A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60, F < 60. The API does not return a grade. |
+| `grade` | Letter grade returned by KansoShip (A–F). |
 | `passed` | `true` if the gate passed, otherwise `false`. |
 | `critical-count` | Number of checks with status `fail`. |
 | `report-url` | Shareable scorecard: `https://kansoship.com/r/<share>` (falls back to `https://kansoship.com` if the scan returns no share token). Links from v1.0 (`/?r=<share>`) still redirect here. |
@@ -99,26 +101,26 @@ The badge re-renders from the signed report token, so it always shows that scan'
 
 ## What you get
 
-**Job summary / PR comment** (example from a live scan of `https://kansoship.com`):
+**Job summary / PR comment** (example from a live scan of `https://example.com`):
 
 ```md
 ## 🛡️ KansoShip Launch Guard
 
 [![KansoShip Launch Readiness](https://kansoship.com/api/badge?r=...)](https://kansoship.com/r/...)
 
-**❌ Failed** · Score **68/100** (grade **D**) · Target: https://kansoship.com/
+**❌ Failed** · Score **42/100** (grade **F**) · Target: https://example.com/
 
-Gate: min-score `75`, fail-on-critical `true` · ✅ 7 passed · ⚠️ 5 warnings · ❌ 3 critical
+Gate: min-score `75`, fail-on-critical `true` · ✅ 4 passed · ⚠️ 4 warnings · ❌ 8 critical
 
 ### Category breakdown
 | Category | Score | ✅ | ⚠️ | ❌ |
 |---|---:|---:|---:|---:|
-| Security & Secrets | 92% | 4 | 1 | 0 |
+| Security & Secrets | 47% | 2 | 0 | 3 |
 | Billing & Auth Hygiene | 67% | 1 | 2 | 0 |
-| Launch & SEO Readiness | 76% | 2 | 2 | 0 |
+| Launch & SEO Readiness | 37% | 1 | 1 | 2 |
 | Japan Market / Legal | 0% | 0 | 0 | 3 |
 
-### Findings (3 critical, 5 warnings)
+### Findings (8 critical, 4 warnings)
 | | Check | Category | Evidence |
 |---|---|---|---|
 | ❌ | Privacy policy (critical) | Japan Market / Legal | No privacy policy link found on the scanned page. |
@@ -134,6 +136,11 @@ Since **v1.1.0**, the PR comment and job summary show the **live KansoShip SVG s
 The PR comment is **idempotent**: the action looks for its hidden marker and updates that comment on later runs, so a PR never collects duplicate comments.
 
 ## Changelog
+
+### v1.2.1
+
+- Uses the score, grade, and category breakdown returned by the KansoShip scan API instead of computing them in the Action.
+- Inputs, outputs, exit codes, and the PR comment format are unchanged from v1.2.0. The `@v1` major tag moves to this release.
 
 ### v1.2.0
 
@@ -154,12 +161,12 @@ If you sell to customers in Japan, the Act on Specified Commercial Transactions 
 
 ## How it calls KansoShip
 
-- `POST {api-base}/api/scan` with JSON body `{ "url": "<target>" }`, which is the same endpoint the kansoship.com web scanner uses.
-- Success response: `{ "report": { "version", "kind", "target", "scannedAt", "checks": [{ "id", "status", "evidence" }], "score" }, "share" }`. `status` is `pass`, `warn` or `fail`.
-- Error response: `{ "error": "<code>" }`, for example `invalid_url`, `blocked_target`, `fetch_failed`, `github_not_found`, `rate_limited`.
-- Category scores use the scanner's own weights. Verified against live responses: score = Σ(weight of passed checks) + ½·Σ(weight of warnings).
-- Only public targets can be scanned. Private, local and metadata addresses are blocked by KansoShip.
-- Very large GitHub repositories can exceed the upstream time limit (HTTP 502). Scan the deployed site URL instead.
+Launch Guard sends the scan target to KansoShip and uses the score, grade, and category results the API returns. It does not compute a score of its own.
+
+- `POST {api-base}/api/scan` with JSON body `{ "url": "<target>" }`, the same endpoint the kansoship.com web scanner uses.
+- Only public targets can be scanned. Private, local, and metadata addresses are blocked.
+- If the scan cannot run, the Action fails with a message from KansoShip (for example an invalid or blocked URL).
+- Very large GitHub repositories can exceed the upstream time limit. Scan the deployed site URL instead.
 
 No API key is required for the free public scan.
 
@@ -201,9 +208,11 @@ MIT
 
 **[KansoShip](https://kansoship.com/?lang=ja) の無料 16 項目の公開準備スキャンを CI で実行します。** プルリクエストごとに、公開 URL（プレビュー環境や本番環境）または公開 GitHub リポジトリをスキャンし、ジョブサマリーを出力します。PR コメントは 1 件だけを更新し続け、基準を満たさない場合はチェックを失敗させます。
 
+KansoShip はセキュリティ、決済、公開準備、日本向け表記をもとにスコアを算出します。詳しい結果は [無料スキャン](https://kansoship.com/?lang=ja) で確認できます。
+
 チェック対象は **セキュリティと秘密情報**、**課金と認証の衛生**、**公開と SEO の準備**、**日本市場と法務** の 4 分野です。**返金ポリシー** と **特定商取引法に基づく表記** のチェックも含まれます。チェックの根拠となる公開データは [KansoShip の検証ページ](https://kansoship.com/proof?lang=ja) で確認できます。
 
-> **最新版は [v1.2.0](https://github.com/OnigiriMerchant/kansoship-launch-guard/releases/tag/v1.2.0) です。** Node 24 ランタイムで動作し、`@v1` タグも v1.2.0 を指しているため、`@v1` を指定したワークフローで Node 20 の非推奨警告は出ません。
+> **最新版は [v1.2.1](https://github.com/OnigiriMerchant/kansoship-launch-guard/releases/tag/v1.2.1) です。** スコア・評価・カテゴリ内訳は KansoShip の API が返し、`@v1` タグもこのリリースを指します。
 
 ## クイックスタート
 
@@ -251,8 +260,8 @@ jobs:
 
 | 出力 | 説明 |
 |---|---|
-| `score` | 公開準備スコア（0〜100）。 |
-| `grade` | スコアから算出した評価（A: 90 以上、B: 80 以上、C: 70 以上、D: 60 以上、F: 60 未満）。 |
+| `score` | 公開準備スコア（0〜100）。KansoShip が返した値です。 |
+| `grade` | KansoShip が返した評価（A〜F）。
 | `passed` | 合格なら `true`。 |
 | `critical-count` | `fail` のチェック数。 |
 | `report-url` | 共有用スコアカードの URL（`https://kansoship.com/r/<share>`）。 |

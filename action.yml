@@ -54,7 +54,7 @@ outputs:
   score:
     description: Launch-readiness score, 0-100.
   grade:
-    description: Letter grade derived from the score (A >= 90, B >= 80, C >= 70, D >= 60, F < 60).
+    description: Letter grade returned by KansoShip (A–F).
   passed:
     description: "'true' if the gate passed, otherwise 'false'."
   critical-count:
