@@ -1,27 +1,24 @@
-// Check catalog mirrored from the live kansoship.com scanner UI bundle.
-// Verified 2026-12-20 (15 checks) and 2026-12-27 (16 checks, adds refund).
-// Raw score = sum(weight of pass) + 0.5 * sum(weight of warn). With 15 checks the
-// weights totalled 100; with refund (weight 5) they total 105, and the API returns
-// the score normalized to 0-100. Pillar scores are percentages, so they are unaffected.
+// Display labels and check-to-category mapping for the job summary.
+// Scoring is performed by the KansoShip API.
 export const PILLARS = ["security", "billing", "launch", "japan"];
 
 export const CHECKS = {
-  https: { pillar: "security", weight: 8 },
-  hsts: { pillar: "security", weight: 6 },
-  csp: { pillar: "security", weight: 8 },
-  browserHeaders: { pillar: "security", weight: 6 },
-  secrets: { pillar: "security", weight: 10 },
-  stripe: { pillar: "billing", weight: 8 },
-  dataAccess: { pillar: "billing", weight: 8 },
-  apiHygiene: { pillar: "billing", weight: 7 },
-  titleMeta: { pillar: "launch", weight: 7 },
-  openGraph: { pillar: "launch", weight: 5 },
-  crawlFiles: { pillar: "launch", weight: 6 },
-  faviconViewport: { pillar: "launch", weight: 5 },
-  privacy: { pillar: "japan", weight: 6 },
-  terms: { pillar: "japan", weight: 5 },
-  refund: { pillar: "japan", weight: 5 },
-  tokushoho: { pillar: "japan", weight: 5 },
+  https: { pillar: "security" },
+  hsts: { pillar: "security" },
+  csp: { pillar: "security" },
+  browserHeaders: { pillar: "security" },
+  secrets: { pillar: "security" },
+  stripe: { pillar: "billing" },
+  dataAccess: { pillar: "billing" },
+  apiHygiene: { pillar: "billing" },
+  titleMeta: { pillar: "launch" },
+  openGraph: { pillar: "launch" },
+  crawlFiles: { pillar: "launch" },
+  faviconViewport: { pillar: "launch" },
+  privacy: { pillar: "japan" },
+  terms: { pillar: "japan" },
+  refund: { pillar: "japan" },
+  tokushoho: { pillar: "japan" },
 };
 
 export const TITLES = {

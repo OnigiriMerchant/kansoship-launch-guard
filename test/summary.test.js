@@ -15,7 +15,7 @@ import { evaluate } from "../src/evaluate.js";
 import { setOutputs, writeStepSummary } from "../src/main.js";
 import { fixture } from "./helpers.js";
 
-async function setup(name = "live-url-kansoship.json") {
+async function setup(name = "live-url-example.json") {
   const report = parseScanResponse(await fixture(name));
   return { report, result: evaluate(report) };
 }
@@ -29,7 +29,7 @@ test("step summary contains badge, verdict, categories, findings, Japan callout 
   assert.match(md, /^## 🛡️ KansoShip Launch Guard/);
   assert.match(md, /\[!\[KansoShip Launch Readiness\]\(https:\/\/kansoship\.com\/api\/badge\?r=/);
   assert.match(md, /\*\*❌ Failed\*\*/);
-  assert.match(md, /Score \*\*68\/100\*\* \(grade \*\*D\*\*\)/);
+  assert.match(md, /Score \*\*42\/100\*\* \(grade \*\*F\*\*\)/);
   for (const cat of [
     "Security & Secrets",
     "Billing & Auth Hygiene",
@@ -38,7 +38,7 @@ test("step summary contains badge, verdict, categories, findings, Japan callout 
   ])
     assert.ok(md.includes(cat), cat);
   assert.match(md, /Privacy policy \(critical\)/);
-  assert.match(md, /Open Graph tags \(warning\)/);
+  assert.match(md, /Title and meta description \(warning\)/);
   assert.match(md, /🇯🇵 \*\*Japan check:\*\*/);
   assert.match(
     md,
@@ -55,11 +55,13 @@ test("Japanese labels appear when language=ja", async () => {
 });
 
 test("passing summary has no failure reasons", async () => {
-  const { report } = await setup();
-  const result = evaluate(report, { minScore: 0, failOnCritical: false });
+  const { report, result } = await setup("live-url-kansoship.json");
+  assert.equal(result.passed, true);
   const md = buildSummaryMarkdown(report, result);
   assert.match(md, /\*\*✅ Passed\*\*/);
+  assert.match(md, /Score \*\*100\/100\*\* \(grade \*\*A\*\*\)/);
   assert.ok(!md.includes("Why it failed"));
+  assert.match(md, /All 16 checks passed/);
 });
 
 test("comment body starts with the idempotency marker", async () => {

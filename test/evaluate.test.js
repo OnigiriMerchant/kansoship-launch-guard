@@ -1,11 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  evaluate,
-  gradeFor,
-  pillarBreakdown,
-  recomputeScore,
-} from "../src/evaluate.js";
+import { evaluate, takePillars } from "../src/evaluate.js";
 import { parseScanResponse } from "../src/api.js";
 import { readConfig, normalizeTarget, InputError } from "../src/inputs.js";
 import { fixture } from "./helpers.js";
@@ -14,52 +9,50 @@ async function live(name) {
   return parseScanResponse(await fixture(name));
 }
 
-test("catalog weights reproduce the live API score (pass + half warn)", async () => {
-  for (const f of [
-    "live-url-kansoship.json",
-    "live-url-example.json",
-    "live-github-hello-world.json",
-  ]) {
-    const r = await live(f);
-    assert.equal(recomputeScore(r.checks), r.score, f);
-  }
+test("uses the API score, grade, and pillars without recomputing them", async () => {
+  const report = await live("live-url-example.json");
+  report.score = 12;
+  report.grade = "C";
+  report.pillars = {
+    security: { score: 1, pass: 9, warn: 8, fail: 7 },
+    billing: { score: 2, pass: 0, warn: 0, fail: 0 },
+    launch: { score: 3, pass: 0, warn: 0, fail: 0 },
+    japan: { score: 4, pass: 0, warn: 0, fail: 0 },
+  };
+  const res = evaluate(report, { minScore: 0, failOnCritical: false });
+  assert.equal(res.score, 12);
+  assert.equal(res.grade, "C");
+  assert.equal(res.pillars.security.score, 1);
+  assert.equal(res.pillars.security.pass, 9);
+  assert.equal(res.pillars.japan.score, 4);
 });
 
-test("grade boundaries", () => {
-  assert.equal(gradeFor(100), "A");
-  assert.equal(gradeFor(90), "A");
-  assert.equal(gradeFor(89), "B");
-  assert.equal(gradeFor(80), "B");
-  assert.equal(gradeFor(70), "C");
-  assert.equal(gradeFor(60), "D");
-  assert.equal(gradeFor(59), "F");
-  assert.equal(gradeFor(0), "F");
-});
-
-test("default gate fails kansoship.com live result (68 < 75 and 3 critical)", async () => {
-  const res = evaluate(await live("live-url-kansoship.json"));
+test("default gate fails example.com live result (score below min-score and critical checks)", async () => {
+  const report = await live("live-url-example.json");
+  const res = evaluate(report);
   assert.equal(res.passed, false);
-  assert.equal(res.grade, "D");
-  assert.equal(res.criticalCount, 3);
+  assert.equal(res.score, 42);
+  assert.equal(res.grade, "F");
+  assert.ok(res.criticalCount > 0);
   assert.equal(res.reasons.length, 2);
 });
 
 test("min-score and fail-on-critical are independent gates", async () => {
-  const r = await live("live-url-kansoship.json");
+  const r = await live("live-url-example.json");
   assert.equal(
-    evaluate(r, { minScore: 60, failOnCritical: false }).passed,
+    evaluate(r, { minScore: 40, failOnCritical: false }).passed,
     true,
   );
   assert.equal(
-    evaluate(r, { minScore: 60, failOnCritical: true }).passed,
+    evaluate(r, { minScore: 40, failOnCritical: true }).passed,
     false,
   );
   assert.equal(
-    evaluate(r, { minScore: 69, failOnCritical: false }).passed,
+    evaluate(r, { minScore: 43, failOnCritical: false }).passed,
     false,
   );
   assert.equal(
-    evaluate(r, { minScore: 68, failOnCritical: false }).passed,
+    evaluate(r, { minScore: 42, failOnCritical: false }).passed,
     true,
     "score equal to min-score passes",
   );
@@ -68,23 +61,29 @@ test("min-score and fail-on-critical are independent gates", async () => {
 test("a report with no failures passes when score meets threshold", () => {
   const report = {
     score: 95,
+    grade: "A",
     checks: [
       { id: "https", status: "pass", evidence: "" },
       { id: "csp", status: "warn", evidence: "" },
     ],
+    pillars: {
+      security: { score: 90, pass: 1, warn: 1, fail: 0 },
+    },
   };
   const res = evaluate(report, { minScore: 75, failOnCritical: true });
   assert.equal(res.passed, true);
+  assert.equal(res.grade, "A");
   assert.equal(res.warningCount, 1);
   assert.equal(res.criticalCount, 0);
 });
 
-test("pillar breakdown percentages", async () => {
-  const r = await live("live-url-kansoship.json");
-  const p = pillarBreakdown(r.checks);
-  assert.equal(p.japan.score, 0);
-  assert.equal(p.japan.fail, 3);
-  assert.equal(p.security.score, 92); // 8+6+8+10 pass + 6/2 warn = 35 / 38
+test("pillar breakdown comes from the API payload", async () => {
+  const r = await live("live-url-example.json");
+  const p = takePillars(r.pillars);
+  assert.equal(p.japan.score, r.pillars.japan.score);
+  assert.equal(p.japan.fail, r.pillars.japan.fail);
+  assert.equal(p.security.score, r.pillars.security.score);
+  assert.equal(evaluate(r).pillars.launch.score, r.pillars.launch.score);
 });
 
 test("reads action inputs with defaults", () => {

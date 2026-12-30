@@ -1,4 +1,4 @@
-import { API_ERRORS } from "./catalog.js";
+import { API_ERRORS, PILLARS } from "./catalog.js";
 
 export class ScanError extends Error {
   constructor(
@@ -14,12 +14,10 @@ export class ScanError extends Error {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.2.1";
 
 /**
- * Calls the real KansoShip scan endpoint: POST {apiBase}/api/scan  body {"url": target}
- * Success: { report: { version, kind, target, scannedAt, checks[], score }, share }
- * Failure: { error: "<code>" } with 4xx.
+ * Calls POST {apiBase}/api/scan with {"url": target} and returns the parsed report.
  */
 export async function scanTarget(target, opts = {}) {
   const {
@@ -113,6 +111,32 @@ export async function scanTarget(target, opts = {}) {
 }
 
 const STATUSES = new Set(["pass", "warn", "fail"]);
+const GRADES = new Set(["A", "B", "C", "D", "F"]);
+
+function pick(report, json, key) {
+  if (report && report[key] !== undefined && report[key] !== null) return report[key];
+  return json ? json[key] : undefined;
+}
+
+function parsePillars(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new ScanError('Unexpected KansoShip response: missing "pillars".', {
+      code: "bad_response",
+    });
+  }
+  const out = {};
+  for (const p of PILLARS) {
+    const src = raw[p] && typeof raw[p] === "object" ? raw[p] : {};
+    const score = Number(src.score);
+    out[p] = {
+      score: Number.isFinite(score) ? score : 0,
+      pass: Number.isFinite(Number(src.pass)) ? Number(src.pass) : 0,
+      warn: Number.isFinite(Number(src.warn)) ? Number(src.warn) : 0,
+      fail: Number.isFinite(Number(src.fail)) ? Number(src.fail) : 0,
+    };
+  }
+  return out;
+}
 
 export function parseScanResponse(json, apiBase = "https://kansoship.com") {
   const report = json && json.report;
@@ -121,26 +145,44 @@ export function parseScanResponse(json, apiBase = "https://kansoship.com") {
       code: "bad_response",
     });
   }
-  const score = Number(report.score);
+  const score = Number(pick(report, json, "score"));
   if (!Number.isFinite(score) || score < 0 || score > 100) {
     throw new ScanError(
-      'Unexpected KansoShip response: "report.score" is not a 0-100 number.',
+      'Unexpected KansoShip response: "score" is not a 0-100 number.',
       { code: "bad_response" },
     );
   }
-  if (!Array.isArray(report.checks)) {
+  const gradeRaw = pick(report, json, "grade");
+  const grade =
+    typeof gradeRaw === "string" ? gradeRaw.trim().toUpperCase() : "";
+  if (!GRADES.has(grade)) {
+    throw new ScanError('Unexpected KansoShip response: missing letter "grade".', {
+      code: "bad_response",
+    });
+  }
+  const pillars = parsePillars(pick(report, json, "pillars"));
+  const checksRaw = Array.isArray(report.checks)
+    ? report.checks
+    : Array.isArray(json.checks)
+      ? json.checks
+      : null;
+  if (!Array.isArray(checksRaw)) {
     throw new ScanError(
-      'Unexpected KansoShip response: "report.checks" is not an array.',
+      'Unexpected KansoShip response: "checks" is not an array.',
       { code: "bad_response" },
     );
   }
-  const checks = report.checks
+  const checks = checksRaw
     .filter((c) => c && typeof c.id === "string")
-    .map((c) => ({
-      id: c.id,
-      status: STATUSES.has(c.status) ? c.status : "warn",
-      evidence: typeof c.evidence === "string" ? c.evidence : "",
-    }));
+    .map((c) => {
+      const row = {
+        id: c.id,
+        status: STATUSES.has(c.status) ? c.status : "warn",
+        evidence: typeof c.evidence === "string" ? c.evidence : "",
+      };
+      if (typeof c.detail === "string" && c.detail) row.detail = c.detail;
+      return row;
+    });
   const share = typeof json.share === "string" && json.share ? json.share : "";
   // v1.1.0: the dynamic scorecard lives at /r/<token> (legacy /?r=<token> 307-redirects there).
   const reportUrl = share
@@ -153,6 +195,8 @@ export function parseScanResponse(json, apiBase = "https://kansoship.com") {
     scannedAt: typeof report.scannedAt === "string" ? report.scannedAt : "",
     githubRateLimited: Boolean(report.githubRateLimited),
     score,
+    grade,
+    pillars,
     checks,
     share,
     reportUrl,

@@ -8,9 +8,12 @@ test("parses the real live URL scan response schema", async () => {
   const r = parseScanResponse(live, "https://kansoship.com");
   assert.equal(r.kind, "url");
   assert.equal(r.target, "https://kansoship.com/");
+  assert.equal(r.score, live.report.score);
+  assert.equal(r.grade, live.report.grade);
   assert.equal(typeof r.score, "number");
-  assert.equal(r.checks.length, 15);
+  assert.equal(r.checks.length, 16);
   assert.ok(r.checks.every((c) => ["pass", "warn", "fail"].includes(c.status)));
+  assert.equal(r.pillars.security.score, live.report.pillars.security.score);
   assert.equal(
     r.reportUrl,
     `https://kansoship.com/r/${encodeURIComponent(live.share)}`,
@@ -21,19 +24,49 @@ test("parses the real live GitHub repo scan response schema", async () => {
   const live = await fixture("live-github-hello-world.json");
   const r = parseScanResponse(live);
   assert.equal(r.kind, "github");
-  assert.equal(r.checks.length, 15);
+  assert.equal(r.grade, live.report.grade);
+  assert.equal(r.checks.length, 16);
+});
+
+test("prefers report fields and falls back to top-level score, grade, and pillars", () => {
+  const r = parseScanResponse({
+    report: { kind: "url", target: "https://example.com/", checks: [] },
+    score: 42,
+    grade: "f",
+    pillars: {
+      security: { score: 47, pass: 2, warn: 0, fail: 3 },
+      billing: { score: 67, pass: 1, warn: 2, fail: 0 },
+      launch: { score: 37, pass: 1, warn: 1, fail: 2 },
+      japan: { score: 0, pass: 0, warn: 0, fail: 3 },
+    },
+  });
+  assert.equal(r.score, 42);
+  assert.equal(r.grade, "F");
+  assert.equal(r.pillars.security.score, 47);
+  assert.equal(r.pillars.japan.fail, 3);
 });
 
 test("rejects malformed responses", () => {
   assert.throws(() => parseScanResponse({}), ScanError);
   assert.throws(
-    () => parseScanResponse({ report: { score: "high", checks: [] } }),
+    () => parseScanResponse({ report: { score: "high", checks: [], grade: "A", pillars: {} } }),
     /score/,
   );
-  assert.throws(() => parseScanResponse({ report: { score: 80 } }), /checks/);
   assert.throws(
-    () => parseScanResponse({ report: { score: 140, checks: [] } }),
+    () => parseScanResponse({ report: { score: 80, grade: "B", pillars: {} } }),
+    /checks/,
+  );
+  assert.throws(
+    () => parseScanResponse({ report: { score: 140, checks: [], grade: "A", pillars: {} } }),
     /score/,
+  );
+  assert.throws(
+    () => parseScanResponse({ report: { score: 80, checks: [], pillars: {} } }),
+    /grade/,
+  );
+  assert.throws(
+    () => parseScanResponse({ report: { score: 80, checks: [], grade: "A" } }),
+    /pillars/,
   );
 });
 

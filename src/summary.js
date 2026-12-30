@@ -4,15 +4,15 @@ export const COMMENT_MARKER = "<!-- kansoship-launch-guard -->";
 
 const ICON = { pass: "✅", warn: "⚠️", fail: "❌" };
 
-export function badgeColor(score, passed) {
-  if (!passed) return score >= 60 ? "orange" : "red";
-  return score >= 90 ? "brightgreen" : "green";
+export function badgeColor(grade, passed) {
+  if (!passed) return grade === "F" ? "red" : "orange";
+  return grade === "A" ? "brightgreen" : "green";
 }
 
 export function shieldsUrl(score, grade, passed) {
   const label = encodeURIComponent("launch guard");
   const msg = encodeURIComponent(`${score}/100 ${grade}${passed ? "" : " ✗"}`);
-  return `https://img.shields.io/badge/${label}-${msg}-${badgeColor(score, passed)}`;
+  return `https://img.shields.io/badge/${label}-${msg}-${badgeColor(grade, passed)}`;
 }
 
 const trimBase = (apiBase) =>

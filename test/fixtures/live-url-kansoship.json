@@ -3,7 +3,7 @@
     "version": 1,
     "kind": "url",
     "target": "https://kansoship.com/",
-    "scannedAt": "2026-12-20T05:49:53.122Z",
+    "scannedAt": "2026-12-30T05:40:03.535Z",
     "checks": [
       {
         "id": "https",
@@ -22,8 +22,8 @@
       },
       {
         "id": "browserHeaders",
-        "status": "warn",
-        "evidence": "X-Frame-Options: SAMEORIGIN; X-Content-Type-Options: missing; Referrer-Policy: missing."
+        "status": "pass",
+        "evidence": "X-Frame-Options: SAMEORIGIN; X-Content-Type-Options: nosniff; Referrer-Policy: strict-origin-when-cross-origin."
       },
       {
         "id": "secrets",
@@ -32,8 +32,8 @@
       },
       {
         "id": "stripe",
-        "status": "warn",
-        "evidence": "No checkout link found on the homepage. Confirm billing pages expose legal links before taking payment."
+        "status": "pass",
+        "evidence": "Checkout or pricing links are present alongside privacy and terms links."
       },
       {
         "id": "dataAccess",
@@ -42,23 +42,23 @@
       },
       {
         "id": "apiHygiene",
-        "status": "warn",
-        "evidence": "https://kansoship.com/api/health responded with HTTP 404 and no obvious stack leak."
+        "status": "pass",
+        "evidence": "https://kansoship.com/api/health responded with HTTP 200 and no obvious stack leak."
       },
       {
         "id": "titleMeta",
         "status": "pass",
-        "evidence": "title: KansoShip Scanner — launch readiness for founders; meta description: present."
+        "evidence": "title: KansoShip Scanner \u2014 launch readiness for founders; meta description: present."
       },
       {
         "id": "openGraph",
-        "status": "warn",
-        "evidence": "og:title missing; og:description missing; og:image present."
+        "status": "pass",
+        "evidence": "og:title present; og:description present; og:image present."
       },
       {
         "id": "crawlFiles",
-        "status": "warn",
-        "evidence": "robots.txt: found; sitemap: missing."
+        "status": "pass",
+        "evidence": "robots.txt: found; sitemap: found."
       },
       {
         "id": "faviconViewport",
@@ -67,21 +67,170 @@
       },
       {
         "id": "privacy",
-        "status": "fail",
-        "evidence": "No privacy policy link found on the scanned page."
+        "status": "pass",
+        "evidence": "A privacy policy link or mention was found."
       },
       {
         "id": "terms",
-        "status": "fail",
-        "evidence": "No terms of service link found on the scanned page."
+        "status": "pass",
+        "evidence": "A terms link or mention was found."
+      },
+      {
+        "id": "refund",
+        "status": "pass",
+        "evidence": "Standalone refund policy page found at https://kansoship.com/legal/refund?lang=en.",
+        "detail": "standalone"
       },
       {
         "id": "tokushoho",
-        "status": "fail",
-        "evidence": "No Japan Tokushoho / 特定商取引法 disclosure found on the scanned page."
+        "status": "pass",
+        "evidence": "Tokushoho / \u7279\u5b9a\u5546\u53d6\u5f15\u6cd5 disclosure was found."
       }
     ],
-    "score": 68
+    "lang": "en",
+    "score": 100,
+    "grade": "A",
+    "pillars": {
+      "security": {
+        "score": 100,
+        "pass": 5,
+        "warn": 0,
+        "fail": 0
+      },
+      "billing": {
+        "score": 100,
+        "pass": 3,
+        "warn": 0,
+        "fail": 0
+      },
+      "launch": {
+        "score": 100,
+        "pass": 4,
+        "warn": 0,
+        "fail": 0
+      },
+      "japan": {
+        "score": 100,
+        "pass": 4,
+        "warn": 0,
+        "fail": 0
+      }
+    },
+    "exampleFix": null
   },
-  "share": "eJyNU02PG0UQ_SulPhFpxvY6mw0Zi0O0sNlAdhOtDYpY5dDuKc-Upqer1dVjr4WQOCFx4sLmwI_gkhMSvwZp4W-g-cjaDhHi1FJ9vFf16vV3aq2yo0RVKlNNsCpRUWWqjNFLNh5X2glLSX5kuB6rRInKTj5NlFaZmk6mJ-nRNJ1OFpNH2fGT7NHD0dF0-q1KVKGySaKMyq6veyiVKK-lfc7IaQtfX70AEjhfLF7N4ZOPsz0YqTfJtSol7rXPYyAT00XQTjyHmM7RNIHiNoNa36S6wM9OHk4eTyeTyQzIGdvkOG-Wn3OtyckMfEDLOu-Qjfgd8Cm7iG6Hl75iS2YLJeocQzusDyjoYj_VMvBGMJx32bZ_o4NTiXqdngVdY_rSR2InGcyfXnzx8ur5s-eXM3idvmdZbP1eTU0i5IoZXOEKQ8AwkN9nek5BE3BfjEsGS2uEPgFex4jBCay4cTmQg_PFxQvgANKOxIEKciAmkI8yQMZAHnfjXzKYEk3FTQRLrhqg2EEsEUqu0esCR3DKbkWhhiVZS66ANiqAN54FwWKhbdcusMQVB4Soq75sW99LmOuonxqDcrjRHGN6ylwRDtrLh_QQUDw7wR5HezrfFoRub4-PO0p7GpeobSwHiBxz2FAsOyPC8eQYtMvBMfByTdwISNSmAou66rkiRYsXGPVu5C6UwVct07wkD3OjncMAf_7wC1jdONOy6ZwcSnua0GuKQWZQY9SQY38SYpcdmow9umdB-3K3GBdZR7jzDBfZHsJBnOpWrQNIE_TGnpHFPc8GXnKUUbyJWT_bDIQi1tp_YMCVXpNh9w3hpv17Ow2GxH37eqgYAn23D7TWZtuVk-2PPcTA95_t35aTTsy8M9hwAgy1HIB0EeAVCIY1Gfx_MFw1UnLJB1Bfaq8dLN7nYAx___T73W-_3t3-ePfz27s_bv96dws5ibEsTcD_JHnz_T9CB9sG"
+  "share": "eJx9VE-L20YU_yqPObVg2VpvN4UxoSxpNxuaTcLaLaFLDm9Hz9Lg0Zth3siOCYWeCjnl0u2hH6KXngr9NIVtv0aRZK9lWHqR0Jv5_Zkfv9EHtVb6ZKRWSqsmOjVSSWlVpRRETyYrZPFS2TA2vp6okRKlT_J8pFBpNc2nT7KTaXaaL_Iz_UWu89Px2enZD2qkSqXzkQrd0ymtiNVIGaVvbnpqNVIBpX1dWEYH312_BCtwuVi8mcNnj6t_PlbvRjeqkjSAz1O0JmWLiCzBx5TNyTTRpq2GGt9nWNLTJ6f5l9M8z2dg2bimoHlz-7Wv0bLMIERyHouO2Ug4ED_znIgPfNkb76zZQkVYUGzNhkhCnHpXt9FvhOJltzrw9za7iFhT9jok61k0zM-vvnl9_eL5i1czeJvtVRbbMNjDXtgulzO4piXFSHEnrkH64_poS8vZpiLOTPQiu0nvRchEGob0yoOza4J-AQKmRJEFlr7hAizD5eLqJfgI0lrtqUBMtCHJjjJFG2iQTkVm5ZvUgkK0xnIJzvJKACPtkwF0nkuxRTuxazRbQC4gUayl392TF5jw3BiSY8tzStkz71eWdqELeIZUEVS-poAlQSQJnoV6Hgz2clta4oHRx6uEwU4qQpeqHUVBBWxsqroGwjTPO6fswd-urW8EJKFZgSNc9VrJJkdXlPAg1Y00fNsqzSsbYG6QmSL8_dMv4LBh06phYZmkzT72-VOUGdSUEArqM7ee9XG7fCB-HjFUBzVf6k5wv3EGvtQDhqO5rdu0jihNxI27sI4GoUd_65OM0_uke28zEJuoxrD77qFLXFvj-XtLm_bKHfC7hQfwerfjCL2rwgF1_tCO0F-xthptsWri7iQblCFB158h_FCo_0FFWjZcDH8cyEVb0LZF7dJevStWfzMwweP9cVSim_S4rxxy-ZR43P4dH0h7p37VSOUrf5Bd7EcwgX8__nn_-2_3dz_ff_r1_q-7f_64g8KKcV6aSEf-3_34HxKp9QQ.JLt8-LAoFqIlq3Pd3uk8Wi0qm_LY1bCl0PS8DFMXOjQ",
+  "score": 100,
+  "grade": "A",
+  "pillars": {
+    "security": {
+      "score": 100,
+      "pass": 5,
+      "warn": 0,
+      "fail": 0
+    },
+    "billing": {
+      "score": 100,
+      "pass": 3,
+      "warn": 0,
+      "fail": 0
+    },
+    "launch": {
+      "score": 100,
+      "pass": 4,
+      "warn": 0,
+      "fail": 0
+    },
+    "japan": {
+      "score": 100,
+      "pass": 4,
+      "warn": 0,
+      "fail": 0
+    }
+  },
+  "checks": [
+    {
+      "id": "https",
+      "status": "pass",
+      "evidence": "Final URL is HTTPS (https://kansoship.com/)."
+    },
+    {
+      "id": "hsts",
+      "status": "pass",
+      "evidence": "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload"
+    },
+    {
+      "id": "csp",
+      "status": "pass",
+      "evidence": "Content-Security-Policy header is present."
+    },
+    {
+      "id": "browserHeaders",
+      "status": "pass",
+      "evidence": "X-Frame-Options: SAMEORIGIN; X-Content-Type-Options: nosniff; Referrer-Policy: strict-origin-when-cross-origin."
+    },
+    {
+      "id": "secrets",
+      "status": "pass",
+      "evidence": "No live secret patterns found in HTML or same-origin scripts."
+    },
+    {
+      "id": "stripe",
+      "status": "pass",
+      "evidence": "Checkout or pricing links are present alongside privacy and terms links."
+    },
+    {
+      "id": "dataAccess",
+      "status": "pass",
+      "evidence": "No Set-Cookie headers on the homepage response."
+    },
+    {
+      "id": "apiHygiene",
+      "status": "pass",
+      "evidence": "https://kansoship.com/api/health responded with HTTP 200 and no obvious stack leak."
+    },
+    {
+      "id": "titleMeta",
+      "status": "pass",
+      "evidence": "title: KansoShip Scanner \u2014 launch readiness for founders; meta description: present."
+    },
+    {
+      "id": "openGraph",
+      "status": "pass",
+      "evidence": "og:title present; og:description present; og:image present."
+    },
+    {
+      "id": "crawlFiles",
+      "status": "pass",
+      "evidence": "robots.txt: found; sitemap: found."
+    },
+    {
+      "id": "faviconViewport",
+      "status": "pass",
+      "evidence": "favicon: found; viewport: found."
+    },
+    {
+      "id": "privacy",
+      "status": "pass",
+      "evidence": "A privacy policy link or mention was found."
+    },
+    {
+      "id": "terms",
+      "status": "pass",
+      "evidence": "A terms link or mention was found."
+    },
+    {
+      "id": "refund",
+      "status": "pass",
+      "evidence": "Standalone refund policy page found at https://kansoship.com/legal/refund?lang=en.",
+      "detail": "standalone"
+    },
+    {
+      "id": "tokushoho",
+      "status": "pass",
+      "evidence": "Tokushoho / \u7279\u5b9a\u5546\u53d6\u5f15\u6cd5 disclosure was found."
+    }
+  ],
+  "shareUrl": "https://kansoship.com/r/eJx9VE-L20YU_yqPObVg2VpvN4UxoSxpNxuaTcLaLaFLDm9Hz9Lg0Zth3siOCYWeCjnl0u2hH6KXngr9NIVtv0aRZK9lWHqR0Jv5_Zkfv9EHtVb6ZKRWSqsmOjVSSWlVpRRETyYrZPFS2TA2vp6okRKlT_J8pFBpNc2nT7KTaXaaL_Iz_UWu89Px2enZD2qkSqXzkQrd0ymtiNVIGaVvbnpqNVIBpX1dWEYH312_BCtwuVi8mcNnj6t_PlbvRjeqkjSAz1O0JmWLiCzBx5TNyTTRpq2GGt9nWNLTJ6f5l9M8z2dg2bimoHlz-7Wv0bLMIERyHouO2Ug4ED_znIgPfNkb76zZQkVYUGzNhkhCnHpXt9FvhOJltzrw9za7iFhT9jok61k0zM-vvnl9_eL5i1czeJvtVRbbMNjDXtgulzO4piXFSHEnrkH64_poS8vZpiLOTPQiu0nvRchEGob0yoOza4J-AQKmRJEFlr7hAizD5eLqJfgI0lrtqUBMtCHJjjJFG2iQTkVm5ZvUgkK0xnIJzvJKACPtkwF0nkuxRTuxazRbQC4gUayl392TF5jw3BiSY8tzStkz71eWdqELeIZUEVS-poAlQSQJnoV6Hgz2clta4oHRx6uEwU4qQpeqHUVBBWxsqroGwjTPO6fswd-urW8EJKFZgSNc9VrJJkdXlPAg1Y00fNsqzSsbYG6QmSL8_dMv4LBh06phYZmkzT72-VOUGdSUEArqM7ee9XG7fCB-HjFUBzVf6k5wv3EGvtQDhqO5rdu0jihNxI27sI4GoUd_65OM0_uke28zEJuoxrD77qFLXFvj-XtLm_bKHfC7hQfwerfjCL2rwgF1_tCO0F-xthptsWri7iQblCFB158h_FCo_0FFWjZcDH8cyEVb0LZF7dJevStWfzMwweP9cVSim_S4rxxy-ZR43P4dH0h7p37VSOUrf5Bd7EcwgX8__nn_-2_3dz_ff_r1_q-7f_64g8KKcV6aSEf-3_34HxKp9QQ.JLt8-LAoFqIlq3Pd3uk8Wi0qm_LY1bCl0PS8DFMXOjQ",
+  "badgeUrl": "https://kansoship.com/api/badge?r=eJx9VE-L20YU_yqPObVg2VpvN4UxoSxpNxuaTcLaLaFLDm9Hz9Lg0Zth3siOCYWeCjnl0u2hH6KXngr9NIVtv0aRZK9lWHqR0Jv5_Zkfv9EHtVb6ZKRWSqsmOjVSSWlVpRRETyYrZPFS2TA2vp6okRKlT_J8pFBpNc2nT7KTaXaaL_Iz_UWu89Px2enZD2qkSqXzkQrd0ymtiNVIGaVvbnpqNVIBpX1dWEYH312_BCtwuVi8mcNnj6t_PlbvRjeqkjSAz1O0JmWLiCzBx5TNyTTRpq2GGt9nWNLTJ6f5l9M8z2dg2bimoHlz-7Wv0bLMIERyHouO2Ug4ED_znIgPfNkb76zZQkVYUGzNhkhCnHpXt9FvhOJltzrw9za7iFhT9jok61k0zM-vvnl9_eL5i1czeJvtVRbbMNjDXtgulzO4piXFSHEnrkH64_poS8vZpiLOTPQiu0nvRchEGob0yoOza4J-AQKmRJEFlr7hAizD5eLqJfgI0lrtqUBMtCHJjjJFG2iQTkVm5ZvUgkK0xnIJzvJKACPtkwF0nkuxRTuxazRbQC4gUayl392TF5jw3BiSY8tzStkz71eWdqELeIZUEVS-poAlQSQJnoV6Hgz2clta4oHRx6uEwU4qQpeqHUVBBWxsqroGwjTPO6fswd-urW8EJKFZgSNc9VrJJkdXlPAg1Y00fNsqzSsbYG6QmSL8_dMv4LBh06phYZmkzT72-VOUGdSUEArqM7ee9XG7fCB-HjFUBzVf6k5wv3EGvtQDhqO5rdu0jihNxI27sI4GoUd_65OM0_uke28zEJuoxrD77qFLXFvj-XtLm_bKHfC7hQfwerfjCL2rwgF1_tCO0F-xthptsWri7iQblCFB158h_FCo_0FFWjZcDH8cyEVb0LZF7dJevStWfzMwweP9cVSim_S4rxxy-ZR43P4dH0h7p37VSOUrf5Bd7EcwgX8__nn_-2_3dz_ff_r1_q-7f_64g8KKcV6aSEf-3_34HxKp9QQ.JLt8-LAoFqIlq3Pd3uk8Wi0qm_LY1bCl0PS8DFMXOjQ&style=dark",
+  "ogImageUrl": "https://kansoship.com/api/og/report?r=eJx9VE-L20YU_yqPObVg2VpvN4UxoSxpNxuaTcLaLaFLDm9Hz9Lg0Zth3siOCYWeCjnl0u2hH6KXngr9NIVtv0aRZK9lWHqR0Jv5_Zkfv9EHtVb6ZKRWSqsmOjVSSWlVpRRETyYrZPFS2TA2vp6okRKlT_J8pFBpNc2nT7KTaXaaL_Iz_UWu89Px2enZD2qkSqXzkQrd0ymtiNVIGaVvbnpqNVIBpX1dWEYH312_BCtwuVi8mcNnj6t_PlbvRjeqkjSAz1O0JmWLiCzBx5TNyTTRpq2GGt9nWNLTJ6f5l9M8z2dg2bimoHlz-7Wv0bLMIERyHouO2Ug4ED_znIgPfNkb76zZQkVYUGzNhkhCnHpXt9FvhOJltzrw9za7iFhT9jok61k0zM-vvnl9_eL5i1czeJvtVRbbMNjDXtgulzO4piXFSHEnrkH64_poS8vZpiLOTPQiu0nvRchEGob0yoOza4J-AQKmRJEFlr7hAizD5eLqJfgI0lrtqUBMtCHJjjJFG2iQTkVm5ZvUgkK0xnIJzvJKACPtkwF0nkuxRTuxazRbQC4gUayl392TF5jw3BiSY8tzStkz71eWdqELeIZUEVS-poAlQSQJnoV6Hgz2clta4oHRx6uEwU4qQpeqHUVBBWxsqroGwjTPO6fswd-urW8EJKFZgSNc9VrJJkdXlPAg1Y00fNsqzSsbYG6QmSL8_dMv4LBh06phYZmkzT72-VOUGdSUEArqM7ee9XG7fCB-HjFUBzVf6k5wv3EGvtQDhqO5rdu0jihNxI27sI4GoUd_65OM0_uke28zEJuoxrD77qFLXFvj-XtLm_bKHfC7hQfwerfjCL2rwgF1_tCO0F-xthptsWri7iQblCFB158h_FCo_0FFWjZcDH8cyEVb0LZF7dJevStWfzMwweP9cVSim_S4rxxy-ZR43P4dH0h7p37VSOUrf5Bd7EcwgX8__nn_-2_3dz_ff_r1_q-7f_64g8KKcV6aSEf-3_34HxKp9QQ.JLt8-LAoFqIlq3Pd3uk8Wi0qm_LY1bCl0PS8DFMXOjQ"
 }

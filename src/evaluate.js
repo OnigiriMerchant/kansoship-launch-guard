@@ -1,44 +1,27 @@
-import { CHECKS, PILLARS } from "./catalog.js";
+import { PILLARS } from "./catalog.js";
 
-/** The API returns a 0-100 score but no letter grade; the grade is derived here. */
-export function gradeFor(score) {
-  if (score >= 90) return "A";
-  if (score >= 80) return "B";
-  if (score >= 70) return "C";
-  if (score >= 60) return "D";
-  return "F";
-}
-
-export function pillarBreakdown(checks) {
+function emptyPillars() {
   const out = {};
-  for (const p of PILLARS)
-    out[p] = { earned: 0, possible: 0, pass: 0, warn: 0, fail: 0, score: 0 };
-  for (const c of checks) {
-    const meta = CHECKS[c.id];
-    if (!meta) continue;
-    const b = out[meta.pillar];
-    b.possible += meta.weight;
-    if (c.status === "pass") b.earned += meta.weight;
-    else if (c.status === "warn") b.earned += meta.weight / 2;
-    b[c.status] += 1;
-  }
-  for (const p of PILLARS) {
-    const b = out[p];
-    b.score = b.possible ? Math.round((b.earned / b.possible) * 100) : 0;
-  }
+  for (const p of PILLARS) out[p] = { score: 0, pass: 0, warn: 0, fail: 0 };
   return out;
 }
 
-/** Recomputes the score from checks using the site's weighting (for sanity display only). */
-export function recomputeScore(checks) {
-  let s = 0;
-  for (const c of checks) {
-    const meta = CHECKS[c.id];
-    if (!meta) continue;
-    if (c.status === "pass") s += meta.weight;
-    else if (c.status === "warn") s += meta.weight / 2;
+/** Pass through category scores from the API; fill missing pillars with zeros. */
+export function takePillars(raw) {
+  const out = emptyPillars();
+  if (!raw || typeof raw !== "object") return out;
+  for (const p of PILLARS) {
+    const src = raw[p];
+    if (!src || typeof src !== "object") continue;
+    const score = Number(src.score);
+    out[p] = {
+      score: Number.isFinite(score) ? score : 0,
+      pass: Number.isFinite(Number(src.pass)) ? Number(src.pass) : 0,
+      warn: Number.isFinite(Number(src.warn)) ? Number(src.warn) : 0,
+      fail: Number.isFinite(Number(src.fail)) ? Number(src.fail) : 0,
+    };
   }
-  return s;
+  return out;
 }
 
 export function evaluate(
@@ -58,7 +41,7 @@ export function evaluate(
   }
   return {
     score: report.score,
-    grade: gradeFor(report.score),
+    grade: report.grade,
     passed: reasons.length === 0,
     criticalCount: critical.length,
     warningCount: warnings.length,
@@ -66,6 +49,6 @@ export function evaluate(
     critical,
     warnings,
     reasons,
-    pillars: pillarBreakdown(report.checks),
+    pillars: takePillars(report.pillars),
   };
 }
